@@ -311,6 +311,7 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <div class="quest-card" id="q2" onclick="startGame('memory')"><div class="quest-icon">🧠</div><div class="quest-text"><h4>Juega Memory Flow</h4><p id="q2-text">0 / 1 completado</p></div><span class="quest-reward">+50 XP</span><div class="quest-check">✓</div></div>
 <div class="quest-card" id="q3" onclick="goTo('zen')"><div class="quest-icon">🌿</div><div class="quest-text"><h4>Visita Zen Zone</h4><p id="q3-text">0 / 1 completado</p></div><span class="quest-reward">+30 XP</span><div class="quest-check">✓</div></div>
 <div class="quest-card" id="q4" onclick="startGame('impulse')"><div class="quest-icon">🛑</div><div class="quest-text"><h4>Alcanza 100 pts en Impulse</h4><p id="q4-text">0 / 100 pts</p></div><span class="quest-reward">+75 XP</span><div class="quest-check">✓</div></div>
+<div class="buddy-card" id="weekly-challenge" style="margin-top:16px;cursor:default"><p style="font-size:11px;color:var(--a3);font-weight:800;letter-spacing:1px;margin:0 0 8px">RETO SEMANAL CON INKY</p><h3 id="weekly-title" style="font-size:17px;margin:0 0 6px">Completa 5 partidas en 3 juegos distintos</h3><p id="weekly-desc" style="font-size:12px;color:var(--t3);margin:0 0 10px">Tienes toda la semana para conseguirlo.</p><div style="height:7px;background:var(--s3);border-radius:8px;overflow:hidden;margin-bottom:8px"><div id="weekly-fill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .4s"></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span id="weekly-progress" style="font-size:11px;color:var(--t2)">0 / 5 partidas · 0 / 3 juegos</span><button class="dr-btn" id="weekly-claim" onclick="claimWeeklyReward()" disabled style="opacity:.5">Recompensa +150</button></div><p id="weekly-inky" style="font-size:11px;color:var(--t3);margin:10px 0 0">Inky: «Vamos paso a paso. Cada partida suma.»</p></div>
 </div>
 
 <div class="screen" id="scr-games">
@@ -2169,6 +2170,36 @@ const NP_GAME_META = {
  word:{title:'Word Finder',skill:'language',minutes:3}, color:{title:'Color Match',skill:'perception',minutes:2}
 };
 function npDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function npWeekKey(date=new Date()){
+ const d=new Date(date);d.setHours(0,0,0,0);
+ d.setDate(d.getDate()-((d.getDay()+6)%7));
+ return npDateKey(d);
+}
+function npWeeklyStats(){
+ const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);
+ start.setDate(start.getDate()-((start.getDay()+6)%7));
+ const end=new Date(start);end.setDate(end.getDate()+7);
+ const rows=state.history.filter(row=>{const t=new Date(row.date).getTime();return Number.isFinite(t)&&t>=start.getTime()&&t<end.getTime();});
+ const games=new Set(rows.map(row=>row.game));
+ return {count:rows.length,games:games.size,week:npWeekKey(now),complete:rows.length>=5&&games.size>=3};
+}
+function npRenderWeeklyChallenge(){
+ const stats=npWeeklyStats(),claimed=npStorage.getItem('np_weekly_claimed')===stats.week;
+ const title=document.getElementById('weekly-title'),desc=document.getElementById('weekly-desc'),progress=document.getElementById('weekly-progress'),fill=document.getElementById('weekly-fill'),button=document.getElementById('weekly-claim'),inky=document.getElementById('weekly-inky');
+ if(!title||!desc||!progress||!fill||!button)return;
+ title.textContent=claimed?'Reto semanal completado':'Completa 5 partidas en 3 juegos distintos';
+ desc.textContent=claimed?'La recompensa de esta semana ya fue entregada. El próximo reto comienza el lunes.':stats.complete?'¡Objetivo conseguido! Reclama tu recompensa.':'Tienes hasta el domingo para completar el reto.';
+ progress.textContent=Math.min(stats.count,5)+' / 5 partidas · '+Math.min(stats.games,3)+' / 3 juegos';
+ fill.style.width=Math.min(100,Math.round(Math.min(stats.count/5,stats.games/3)*100))+'%';
+ button.disabled=!stats.complete||claimed;button.style.opacity=button.disabled?'.5':'1';button.textContent=claimed?'Reclamado':'Recompensa +150';
+ if(inky)inky.textContent=claimed?'Inky: «Lo conseguimos. Nos vemos en el próximo reto.»':stats.complete?'Inky: «¡Lo lograste! Reclama tus monedas y XP.»':'Inky: «Vamos paso a paso. Cada partida suma.»';
+}
+function claimWeeklyReward(){
+ const stats=npWeeklyStats();if(!stats.complete||npStorage.getItem('np_weekly_claimed')===stats.week)return;
+ npStorage.setItem('np_weekly_claimed',stats.week);
+ state.coins+=150;state.xp+=75;save();updateUI();npRenderWeeklyChallenge();confetti();showToast('Reto semanal completado: +150 monedas · +75 XP');
+}
+
 function npMetrics(game,score,stats,elapsed){
  const st=stats||{}; let hits=Number(st.correct ?? st.hits ?? st.solved ?? st.found ?? st.streak ?? 0);
  let misses=Number(st.missed ?? st.misses ?? st.errors ?? 0);
@@ -2273,13 +2304,15 @@ showResult=function(game,score,xp,stats){
  if(stats)for(const [k,v] of Object.entries(stats)){const el=npResultElement(game,'rs-'+k);if(el)el.textContent=v;}
  let stars='⭐';if(score>=200)stars='⭐⭐';if(score>=400)stars='⭐⭐⭐';const starsEl=npResultElement(game,'stars');if(starsEl)starsEl.textContent=stars;
  overlay.classList.add('active');
- updateUI();npRenderProgress();
+ updateUI();npRenderProgress();npRenderWeeklyChallenge();
  let action=overlay.querySelector('.np-next-action');if(!action){action=document.createElement('button');action.className='btn-start np-next-action';action.style.marginTop='8px';overlay.appendChild(action);}
  if(state.trainingQueue.length){action.textContent=state.trainingIndex<2?'Siguiente desafío →':'Finalizar entrenamiento';action.onclick=()=>{overlay.classList.remove('active');state.trainingIndex++;npStartQueuedGame();};}
  else {action.textContent='Volver al inicio';action.onclick=()=>{overlay.classList.remove('active');closeGame();goTo('home');};}
  let reward=overlay.querySelector('.np-reward-action');if(!reward){reward=document.createElement('button');reward.className='btn-start np-reward-action';reward.style.cssText='margin-top:8px;background:var(--s3);font-size:12px';reward.textContent='Recompensa extra (anuncio simulado)';reward.onclick=()=>showRewardedAd('coins');overlay.appendChild(reward);}
  if(typeof confetti==='function')confetti();
 };
+// Render weekly challenge after the adaptive data layer is ready.
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',npRenderWeeklyChallenge,{once:true});else npRenderWeeklyChallenge();
 function npRenderProgress(){
  const total=state.history.length;const mins=Math.round(state.history.reduce((a,x)=>a+x.elapsedSeconds,0)/60);const box=document.getElementById('np-progress-history');
  const summary=document.getElementById('np-progress-summary');
