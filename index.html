@@ -807,6 +807,7 @@ const state = {
   inkyAccessory: npStorage.getItem('np_inky_accessory') || 'none',
   inkyStyle: npStorage.getItem('np_inky_style') || 'classic',
   inkyName: npStorage.getItem('np_inky_name') || 'Inky',
+  achievementClaims: npReadJSON('np_achievement_claims', []),
   onboardingDone: npStorage.getItem('np_onb') === '1'
 };
 
@@ -871,6 +872,7 @@ function save() {
   npStorage.setItem('np_inky_accessory', state.inkyAccessory);
   npStorage.setItem('np_inky_style', state.inkyStyle);
   npStorage.setItem('np_inky_name', state.inkyName);
+  npStorage.setItem('np_achievement_claims', JSON.stringify(state.achievementClaims || []));
 }
 
 function updateUI() {
@@ -2074,40 +2076,61 @@ function applyTheme() {
 
 // ===================== ACHIEVEMENTS =====================
 function renderAchievements() {
-  const list = document.getElementById('achieve-list');
-  list.innerHTML = '';
-  const achieves = [
-    {id:'first',name:'Primeros pasos',desc:'Completa tu primer juego',icon:'🎯',rarity:'bronze',check:()=>state.sessions>=1},
-    {id:'streak3',name:'Racha de 3 días',desc:'Juega 3 días seguidos',icon:'🔥',rarity:'bronze',check:()=>state.streak>=3},
-    {id:'streak7',name:'Racha de 7 días',desc:'Juega una semana completa',icon:'🔥',rarity:'silver',check:()=>state.streak>=7},
-    {id:'streak30',name:'Racha de 30 días',desc:'Juega un mes completo',icon:'🔥',rarity:'gold',check:()=>state.streak>=30},
-    {id:'level5',name:'Nivel 5',desc:'Alcanza el nivel 5',icon:'⭐',rarity:'bronze',check:()=>state.level>=5},
-    {id:'level10',name:'Nivel 10',desc:'Alcanza el nivel 10',icon:'⭐',rarity:'silver',check:()=>state.level>=10},
-    {id:'level25',name:'Nivel 25',desc:'Alcanza el nivel 25',icon:'⭐',rarity:'gold',check:()=>state.level>=25},
-    {id:'inky1',name:'Nuevas conexiones',desc:'Desbloquea la primera evolución de Inky',icon:'🪼',rarity:'bronze',check:()=>state.level>=3},
-    {id:'inky2',name:'Expansión',desc:'Desbloquea la segunda evolución de Inky',icon:'✨',rarity:'silver',check:()=>state.level>=5},
-    {id:'inky3',name:'Red neuronal',desc:'Alcanza la evolución avanzada de Inky',icon:'🌌',rarity:'gold',check:()=>state.level>=8},
-    {id:'focus500',name:'Ojo de halcón',desc:'500 pts en Focus Catch',icon:'👁️',rarity:'silver',check:()=>(state.best.focus||0)>=500},
-    {id:'memory10',name:'Memoria de elefante',desc:'Nivel 10 en Memory Flow',icon:'🧠',rarity:'gold',check:()=>(state.best.memory||0)>=500},
-    {id:'impulse200',name:'Control total',desc:'200 pts en Impulse Stop',icon:'🛑',rarity:'silver',check:()=>(state.best.impulse||0)>=200},
-    {id:'rich',name:'Millonario',desc:'Acumula 1000 monedas',icon:'🪙',rarity:'gold',check:()=>state.coins>=1000},
-    {id:'collector',name:'Coleccionista',desc:'Desbloquea 3 skins',icon:'🎨',rarity:'silver',check:()=>state.ownedSkins.length>=3}
+  const list=document.getElementById('achieve-list');
+  if(!list)return;
+  const rows=state.history||[];
+  const uniqueGames=new Set(rows.map(x=>x.game));
+  const definitions=[
+    {id:'first',name:'Primeros pasos',desc:'Completa tu primer juego',icon:'🎯',rarity:'bronze',value:state.sessions,target:1},
+    {id:'sessions10',name:'En marcha',desc:'Completa 10 partidas',icon:'🚀',rarity:'bronze',value:state.sessions,target:10},
+    {id:'sessions50',name:'Imparable',desc:'Completa 50 partidas',icon:'🏅',rarity:'silver',value:state.sessions,target:50},
+    {id:'sessions100',name:'Centenario',desc:'Completa 100 partidas',icon:'💯',rarity:'gold',value:state.sessions,target:100},
+    {id:'streak3',name:'Racha de 3 días',desc:'Juega 3 días seguidos',icon:'🔥',rarity:'bronze',value:state.streak,target:3},
+    {id:'streak7',name:'Racha de 7 días',desc:'Juega una semana completa',icon:'🔥',rarity:'silver',value:state.streak,target:7},
+    {id:'streak30',name:'Racha de 30 días',desc:'Juega un mes completo',icon:'🔥',rarity:'gold',value:state.streak,target:30},
+    {id:'level5',name:'Nivel 5',desc:'Alcanza el nivel 5',icon:'⭐',rarity:'bronze',value:state.level,target:5},
+    {id:'level10',name:'Nivel 10',desc:'Alcanza el nivel 10',icon:'🌟',rarity:'silver',value:state.level,target:10},
+    {id:'level25',name:'Nivel 25',desc:'Alcanza el nivel 25',icon:'🏆',rarity:'gold',value:state.level,target:25},
+    {id:'inky1',name:'Nuevas conexiones',desc:'Desbloquea la primera evolución de Inky',icon:'🪼',rarity:'bronze',value:state.level,target:3},
+    {id:'inky2',name:'Expansión',desc:'Desbloquea la segunda evolución de Inky',icon:'✨',rarity:'silver',value:state.level,target:5},
+    {id:'inky3',name:'Red neuronal',desc:'Alcanza la evolución avanzada de Inky',icon:'🌌',rarity:'gold',value:state.level,target:8},
+    {id:'focus500',name:'Ojo de halcón',desc:'500 pts en Focus Catch',icon:'👁️',rarity:'silver',value:state.best.focus||0,target:500},
+    {id:'memory500',name:'Memoria de elefante',desc:'500 pts en Memory Flow',icon:'🧠',rarity:'gold',value:state.best.memory||0,target:500},
+    {id:'impulse200',name:'Control total',desc:'200 pts en Impulse Stop',icon:'🛑',rarity:'silver',value:state.best.impulse||0,target:200},
+    {id:'explorer',name:'Explorador',desc:'Prueba los 8 juegos de NeuroPlay',icon:'🧭',rarity:'gold',value:uniqueGames.size,target:8},
+    {id:'collector',name:'Coleccionista',desc:'Desbloquea 3 apariencias',icon:'🎨',rarity:'silver',value:state.ownedSkins.length,target:3},
+    {id:'rich',name:'Gran ahorrador',desc:'Acumula 1000 monedas',icon:'🪙',rarity:'gold',value:state.coins,target:1000}
   ];
-  achieves.forEach(a => {
-    const unlocked = a.check();
-    const card = document.createElement('div');
-    card.className = 'achieve-card' + (unlocked ? '' : ' locked');
-    card.innerHTML = `
-      <div class="achieve-icon ${unlocked ? '' : 'locked-bg'}">${unlocked ? a.icon : '🔒'}</div>
+  if(!Array.isArray(state.achievementClaims))state.achievementClaims=[];
+  let newlyUnlocked=[];
+  const rewardByRarity={bronze:{xp:25,coins:10},silver:{xp:60,coins:25},gold:{xp:120,coins:50}};
+  definitions.forEach(a=>{
+    const value=Math.max(0,Number(a.value)||0),progress=Math.min(100,Math.round(value/a.target*100));
+    const unlocked=value>=a.target,claimed=state.achievementClaims.includes(a.id);
+    if(unlocked&&!claimed){
+      state.achievementClaims.push(a.id);
+      const reward=rewardByRarity[a.rarity];
+      state.xp+=reward.xp;state.coins+=reward.coins;
+      newlyUnlocked.push(a.name+' (+'+reward.coins+' monedas)');
+    }
+    const card=document.createElement('div');
+    card.className='achieve-card'+(unlocked?'':' locked');
+    const reward=rewardByRarity[a.rarity];
+    card.innerHTML=`
+      <div class="achieve-icon ${unlocked?'':'locked-bg'}">${unlocked?a.icon:'🔒'}</div>
       <div class="achieve-info">
         <h4>${a.name}</h4>
         <p>${a.desc}</p>
-        <div class="achieve-progress"><div class="achieve-progress-fill" style="width:${unlocked?100:0}%"></div></div>
+        <div class="achieve-progress"><div class="achieve-progress-fill" style="width:${progress}%"></div></div>
+        <p style="margin-top:5px">${Math.min(value,a.target)} / ${a.target} · ${unlocked?'Desbloqueado':'+'+reward.xp+' XP · '+reward.coins+' monedas'}</p>
       </div>
-      <span class="achieve-rarity ${a.rarity}">${a.rarity.toUpperCase()}</span>
-    `;
+      <span class="achieve-rarity ${a.rarity}">${a.rarity.toUpperCase()}</span>`;
     list.appendChild(card);
   });
+  if(newlyUnlocked.length){
+    save();
+    setTimeout(()=>showToast('Insignia desbloqueada: '+newlyUnlocked[0]),0);
+  }
 }
 
 // ===================== TUTORIAL =====================
