@@ -320,7 +320,6 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <div class="game-tile" onclick="startGame('puzzle')"><span class="tile-lvl" id="lvl-puzzle2">Nv. 1</span><span class="tile-time">5–8 min</span><div class="tile-icon">🧩</div><p class="tile-name">Puzzle Rush</p><p class="tile-tag">Planificación</p></div>
 <div class="game-tile" onclick="startGame('sound')"><span class="tile-lvl" id="lvl-sound2">Nv. 1</span><span class="tile-time">4–6 min</span><div class="tile-icon">🎧</div><p class="tile-name">Sound Maze</p><p class="tile-tag">Atención auditiva</p></div>
 <div class="game-tile" onclick="startGame('reaction')"><span class="tile-lvl" id="lvl-reaction2">Nv. 1</span><span class="tile-time">2–3 min</span><div class="tile-icon">⚡</div><p class="tile-name">Reflex Rush</p><p class="tile-tag">Velocidad</p></div>
-<div class="game-tile" onclick="startGame('pattern')"><span class="tile-lvl" id="lvl-pattern2">Nv. 1</span><span class="tile-time">3–5 min</span><div class="tile-icon">🔷</div><p class="tile-name">Pattern Lock</p><p class="tile-tag">Razonamiento</p></div>
 <div class="game-tile" onclick="startGame('word')"><span class="tile-new">NEW</span><span class="tile-lvl" id="lvl-word2">Nv. 1</span><span class="tile-time">3–5 min</span><div class="tile-icon">🔤</div><p class="tile-name">Word Finder</p><p class="tile-tag">Lenguaje</p></div>
 <div class="game-tile" onclick="startGame('color')"><span class="tile-new">NEW</span><span class="tile-lvl" id="lvl-color2">Nv. 1</span><span class="tile-time">2–4 min</span><div class="tile-icon">🎨</div><p class="tile-name">Color Match</p><p class="tile-tag">Percepción</p></div>
 <div class="game-tile" onclick="goTo('zen')"><span class="tile-time">Libre</span><div class="tile-icon">🌿</div><p class="tile-name">Zen Garden</p><p class="tile-tag">Autorregulación</p></div>
@@ -413,7 +412,6 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <div class="stat-row2"><span class="sl">🧩 Puzzle Rush</span><span class="sv" id="best-puzzle">0</span></div>
 <div class="stat-row2"><span class="sl">🎧 Sound Maze</span><span class="sv" id="best-sound">0</span></div>
 <div class="stat-row2"><span class="sl">⚡ Reflex Rush</span><span class="sv" id="best-reaction">0</span></div>
-<div class="stat-row2"><span class="sl">🔷 Pattern Lock</span><span class="sv" id="best-pattern">0</span></div>
 <div class="stat-row2"><span class="sl">🔤 Word Finder</span><span class="sv" id="best-word">0</span></div>
 <div class="stat-row2"><span class="sl">🎨 Color Match</span><span class="sv" id="best-color">0</span></div>
 </div>
@@ -633,37 +631,6 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 </div>
 </div>
 
-<!-- Pattern Lock -->
-<div class="game-screen" id="game-pattern">
-<div class="game-header">
-<h3>🔷 Pattern Lock</h3>
-<div class="game-stats">
-<div class="game-stat">Puntos: <span id="pat-score">0</span></div>
-<div class="game-stat">Nivel: <span id="pat-level">1</span></div>
-</div>
-<button class="btn-close" onclick="closeGame()">✕</button>
-</div>
-<div class="game-area" id="pat-area" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px">
-<div class="timer-bar"><div class="timer-bar-fill" id="pat-timer" style="width:100%"></div></div>
-<p style="color:var(--t3);font-size:13px;font-weight:600" id="pat-instruction">Memoriza el patrón</p>
-<div id="pat-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:240px"></div>
-</div>
-<button class="btn-start" id="pat-start" onclick="startPatternGame()">▶ Jugar</button>
-<div class="result-overlay" id="pat-result">
-<div class="result-stars" id="pat-stars"></div>
-<h2 id="pat-result-title">¡Bien hecho!</h2>
-<p id="pat-result-msg">Razonamiento espacial mejorado</p>
-<div class="xp-gain" id="pat-xp">+0 XP</div>
-<div class="result-stats">
-<div class="result-stat"><div class="rs-val" id="pat-rs-score">0</div><div class="rs-lbl">Puntos</div></div>
-<div class="result-stat"><div class="rs-val" id="pat-rs-level">1</div><div class="rs-lbl">Nivel</div></div>
-<div class="result-stat"><div class="rs-val" id="pat-rs-streak">0</div><div class="rs-lbl">Racha</div></div>
-</div>
-<button class="btn-start" onclick="startPatternGame()">↻ Reintentar</button>
-<button class="btn-start" style="background:var(--s3);margin-top:8px" onclick="closeGame()">← Volver</button>
-</div>
-</div>
-
 <!-- Word Finder -->
 <div class="game-screen" id="game-word">
 <div class="game-header">
@@ -795,7 +762,7 @@ const state = {
   ownedThemes: npReadJSON('np_themes', ['dark']),
   currentSkin: npStorage.getItem('np_skin') || 'default',
   currentTheme: npStorage.getItem('np_theme') || 'dark',
-  gameLevels: npReadJSON('np_glvls', {focus:1,memory:1,impulse:1,puzzle:1,sound:1,reaction:1,pattern:1,word:1,color:1}),
+  gameLevels: npReadJSON('np_glvls', {focus:1,memory:1,impulse:1,puzzle:1,sound:1,reaction:1,word:1,color:1}),
   skills: npReadJSON('np_skills', {}),
   onboardingDone: npStorage.getItem('np_onb') === '1'
 };
@@ -1048,7 +1015,7 @@ function showResult(game, score, xp, stats) {
   if (game === 'impulse') state.quests.impulse = Math.max(state.quests.impulse || 0, score);
 
   // Skills
-  const skillMap = {focus:'attention',memory:'memory',impulse:'impulse',puzzle:'planning',sound:'auditory',reaction:'speed',pattern:'reasoning',word:'language',color:'perception'};
+  const skillMap = {focus:'attention',memory:'memory',impulse:'impulse',puzzle:'planning',sound:'auditory',reaction:'speed',word:'language',color:'perception'};
   const sk = skillMap[game];
   if (sk) state.skills[sk] = Math.min(100, (state.skills[sk] || 0) + 5);
 
@@ -1596,94 +1563,6 @@ function endReactionGame() {
   });
 }
 
-// ===================== PATTERN LOCK =====================
-let patState = {score:0,level:1,sequence:[],player:[],active:false,streak:0};
-function startPatternGame() {
-  patState = {score:0,level:1,sequence:[],player:[],active:true,streak:0};
-  document.getElementById('pat-result').classList.remove('active');
-  document.getElementById('pat-start').style.display = 'none';
-  document.getElementById('pat-score').textContent = '0';
-  document.getElementById('pat-level').textContent = '1';
-  nextPatLevel();
-}
-function nextPatLevel() {
-  if (!patState.active) return;
-  patState.sequence = [];
-  patState.player = [];
-  patState.active = true;
-  const len = 3 + patState.level;
-  for (let i = 0; i < len; i++) patState.sequence.push(Math.floor(Math.random() * 9));
-  renderPatGrid();
-  document.getElementById('pat-instruction').textContent = 'Memoriza el patrón...';
-  patState.sequence.forEach((idx, i) => {
-    const t = setTimeout(() => highlightPatCell(idx), i * 500);
-    gameTimers.push(t);
-  });
-  const t2 = setTimeout(() => {
-    if (!patState.active) return;
-    document.getElementById('pat-instruction').textContent = 'Repite el patrón';
-    renderPatGrid();
-  }, patState.sequence.length * 500 + 400);
-  gameTimers.push(t2);
-}
-function renderPatGrid() {
-  const g = document.getElementById('pat-grid');
-  g.innerHTML = '';
-  for (let i = 0; i < 9; i++) {
-    const btn = document.createElement('button');
-    btn.className = 'mem-btn';
-    btn.style.background = 'var(--s3)';
-    btn.style.borderColor = 'var(--b)';
-    btn.style.color = 'var(--t)';
-    btn.textContent = i + 1;
-    btn.onpointerdown = () => patClick(i);
-    g.appendChild(btn);
-  }
-}
-function highlightPatCell(idx) {
-  const btns = document.querySelectorAll('#pat-grid .mem-btn');
-  if (btns[idx]) {
-    btns[idx].style.background = 'linear-gradient(135deg,var(--a5),#22D3EE)';
-    btns[idx].style.borderColor = 'var(--a5)';
-    btns[idx].style.opacity = '1';
-    setTimeout(() => {
-      btns[idx].style.background = 'var(--s3)';
-      btns[idx].style.borderColor = 'var(--b)';
-      btns[idx].style.opacity = '0.35';
-    }, 300);
-  }
-}
-function patClick(idx) {
-  if (!patState.active) return;
-  const btns = document.querySelectorAll('#pat-grid .mem-btn');
-  btns[idx].style.opacity = '1';
-  btns[idx].style.background = 'var(--s4)';
-  setTimeout(() => {
-    btns[idx].style.opacity = '0.35';
-    btns[idx].style.background = 'var(--s3)';
-  }, 200);
-  patState.player.push(idx);
-  if (patState.player[patState.player.length - 1] !== patState.sequence[patState.player.length - 1]) {
-    patState.active = false;
-    document.getElementById('pat-start').style.display = 'block';
-    showResult('pattern', patState.score, Math.floor(patState.score / 4), {
-      score: patState.score,
-      level: patState.level,
-      streak: patState.streak
-    });
-    return;
-  }
-  if (patState.player.length === patState.sequence.length) {
-    patState.score += patState.level * 25;
-    patState.streak++;
-    patState.level++;
-    document.getElementById('pat-score').textContent = patState.score;
-    document.getElementById('pat-level').textContent = patState.level;
-    showFeedback('¡Bien!', 150, 150, '#10B981');
-    setTimeout(() => nextPatLevel(), 800);
-  }
-}
-
 // ===================== WORD FINDER =====================
 let wordState = {score:0,time:60,active:false,currentWord:'',found:0};
 function startWordGame() {
@@ -2028,7 +1907,7 @@ const NP_GAME_META = {
  focus:{title:'Focus Catch',skill:'attention',minutes:3}, memory:{title:'Memory Flow',skill:'memory',minutes:4},
  impulse:{title:'Impulse Stop',skill:'impulse',minutes:3}, puzzle:{title:'Puzzle Rush',skill:'planning',minutes:5},
  sound:{title:'Sound Maze',skill:'auditory',minutes:4}, reaction:{title:'Reflex Rush',skill:'speed',minutes:2},
- pattern:{title:'Pattern Lock',skill:'reasoning',minutes:3}, word:{title:'Word Finder',skill:'language',minutes:3}, color:{title:'Color Match',skill:'perception',minutes:2}
+ word:{title:'Word Finder',skill:'language',minutes:3}, color:{title:'Color Match',skill:'perception',minutes:2}
 };
 function npDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function npMetrics(game,score,stats,elapsed){
@@ -2091,7 +1970,7 @@ function npFinishTraining(){
  document.getElementById('app').appendChild(overlay);state.trainingQueue=[];state.trainingIndex=0;save();
 }
 // Override the original entry points to add timestamps, honest metrics and sequential training.
-const NP_RESULT_PREFIX = {focus:'focus', memory:'mem', impulse:'imp', puzzle:'puz', sound:'snd', reaction:'rxn', pattern:'pat', word:'word', color:'col'};
+const NP_RESULT_PREFIX = {focus:'focus', memory:'mem', impulse:'imp', puzzle:'puz', sound:'snd', reaction:'rxn', word:'word', color:'col'};
 function npResultElement(game, suffix){
  const prefix=NP_RESULT_PREFIX[game] || game;
  return document.getElementById(prefix+'-'+suffix);
@@ -2109,7 +1988,7 @@ const npOriginalCloseGame=closeGame;
 closeGame=function(){
  gameTimers.forEach(t=>{clearTimeout(t);clearInterval(t);}); gameTimers=[];
  // Stop active game loops when the player leaves before finishing.
- [focusState,memState,impState,puzState,sndState,rxnState,patState,wordState,colState].forEach(gameState=>{if(gameState && typeof gameState==='object' && 'active' in gameState)gameState.active=false;});
+ [focusState,memState,impState,puzState,sndState,rxnState,wordState,colState].forEach(gameState=>{if(gameState && typeof gameState==='object' && 'active' in gameState)gameState.active=false;});
  npOriginalCloseGame();state.gameStartedAt=null;
  if(!state._transitioningTraining){state.trainingQueue=[];state.trainingIndex=0;}
 };
@@ -2169,7 +2048,7 @@ finishOnb=function(){
  state.preferences={...state.preferences,alias,minutes};
  npOriginalFinishOnb();save();updateUI();
 };
-['startFocusGame','startMemoryGame','startImpulseGame','startPuzzleGame','startSoundGame','startReactionGame','startPatternGame','startWordGame','startColorGame'].forEach(fn=>{
+['startFocusGame','startMemoryGame','startImpulseGame','startPuzzleGame','startSoundGame','startReactionGame','startWordGame','startColorGame'].forEach(fn=>{
  const original=window[fn]; if(typeof original==='function') window[fn]=function(...args){state.gameStartedAt=Date.now();return original.apply(this,args);};
 });
 function showRewardedAd(rewardType='coins'){
