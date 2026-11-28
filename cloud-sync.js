@@ -4,6 +4,13 @@
  const config=window.NEUROPLAY_SUPABASE_CONFIG||{};
  const configured=!!(config.url&&config.anonKey&&!config.url.includes('TU-PROYECTO')&&!config.anonKey.includes('TU-ANON'));
  let client=null,user=null,busy=false;
+ const analyticsSessionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'np-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+ const trackedAppOpen=new Set();
+ async function trackEvent(eventName,gameKey=null,metadata={}){
+  if(!client||!user)return;
+  try{await client.from('np_events').insert({session_id:analyticsSessionId,event_name:eventName,game_key:gameKey,metadata});}catch(error){console.warn('NeuroPlay analytics:',error.message||error);}
+ }
+ window.npTrackEvent=trackEvent;
  const $=id=>document.getElementById(id);
  function status(message,error=false){const el=$('np-account-status');if(el){el.textContent=message;el.style.color=error?'var(--no)':'var(--t3)';}}
  function render(){
@@ -21,8 +28,8 @@
   const {data,error}=await client.auth.getSession();if(error)status(error.message,true);
   user=data.session?.user||null;render();
   status(user?'Cuenta conectada. Revisando respaldo…':'Conecta una cuenta para sincronizar tu progreso entre dispositivos.');
-  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;render();});
-  if(user)await sync('merge');
+  client.auth.onAuthStateChange((event,session)=>{user=session?.user||null;render();if(user&&event==='SIGNED_IN')trackEvent('app_open');});
+  if(user){await trackEvent('app_open');await sync('merge');}
  }
  async function register(){
   if(!client)return status('Configura primero las credenciales de Supabase.',true);
@@ -51,7 +58,7 @@
   busy=true;render();status('Iniciando sesión…');
   const {data,error}=await client.auth.signInWithPassword({email,password});busy=false;
   if(error){status(error.message,true);render();return;}
-  user=data.user;render();await sync('merge');
+  user=data.user;render();await trackEvent('app_open');await sync('merge');
  }
  async function logout(){
   if(!client||!user)return;busy=true;render();
