@@ -9,9 +9,10 @@
   setMetric('np-m-users',data.registered_users);setMetric('np-m-confirmed',data.confirmed_users);
   setMetric('np-m-dau',data.active_today);setMetric('np-m-wau',data.active_7d);setMetric('np-m-mau',data.active_30d);
   setMetric('np-m-sessions',data.sessions_today);setMetric('np-m-started',data.games_started_7d);setMetric('np-m-completed',data.games_completed_7d);
+  setMetric('np-m-signups',data.signups_30d);setMetric('np-m-logins',data.logins_7d);setMetric('np-m-onboarding',data.onboarding_completed_30d);
   const updated=$('np-admin-updated');if(updated)updated.textContent='Actualizado: '+new Date(data.generated_at).toLocaleString('es-CL');
   const daily=$('np-admin-daily');if(daily){const rows=data.daily_active_14d||[];const max=Math.max(1,...rows.map(x=>Number(x.users||0)));daily.innerHTML=rows.map(x=>{const height=Math.max(4,Math.round(Number(x.users||0)/max*74));const day=new Date(x.day+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short'});return '<div style="min-width:0;text-align:center"><div style="height:82px;display:flex;align-items:flex-end;justify-content:center"><div title="'+x.users+' usuarios" style="width:100%;max-width:24px;height:'+height+'px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--a),var(--a2))"></div></div><div style="font-size:9px;color:var(--t3);overflow:hidden">'+day+'</div><div style="font-size:10px;color:var(--t);font-weight:700">'+Number(x.users||0)+'</div></div>';}).join('');}
-  const games=$('np-admin-games');if(games){const rows=data.popular_games_30d||[];games.innerHTML=rows.length?rows.map((x,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--s2);border-radius:10px;font-size:12px"><span>'+(i+1)+'. '+String(x.game_key||'Juego')+'</span><strong>'+Number(x.plays||0)+' partidas</strong></div>').join(''):'<p style="font-size:12px;color:var(--t3)">Todavía no hay partidas registradas.</p>';}
+  const cohorts=$('np-admin-cohorts');if(cohorts){const rows=data.cohort_retention_14d||[];cohorts.innerHTML=rows.length?rows.map(x=>{const pct=(n)=>x.cohort_size?Math.round(Number(n||0)/Number(x.cohort_size)*100):0;return '<div style="display:grid;grid-template-columns:1.1fr .8fr .8fr .8fr;gap:5px;padding:8px 6px;border-bottom:1px solid var(--b);font-size:11px"><span>'+x.cohort_day+'</span><strong>'+x.cohort_size+'</strong><span>'+pct(x.returned_day_1)+'%</span><span>'+pct(x.returned_day_7)+'%</span></div>';}).join(''):'<p style="font-size:12px;color:var(--t3)">Aún no hay cohortes suficientes.</p>';}const games=$('np-admin-games');if(games){const rows=data.popular_games_30d||[];games.innerHTML=rows.length?rows.map((x,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--s2);border-radius:10px;font-size:12px"><span>'+(i+1)+'. '+String(x.game_key||'Juego')+'</span><strong>'+Number(x.plays||0)+' partidas</strong></div>').join(''):'<p style="font-size:12px;color:var(--t3)">Todavía no hay partidas registradas.</p>';}
  }
  async function checkAdmin(){
   adminAllowed=false;
@@ -34,8 +35,7 @@
  window.npCloseAdmin=()=>{const p=$('np-admin-panel');if(p)p.style.display='none';};
  window.npLoadAdmin=loadAdmin;
  const analyticsSessionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'np-'+Date.now()+'-'+Math.random().toString(36).slice(2);
- const trackedAppOpen=new Set();
- async function trackEvent(eventName,gameKey=null,metadata={}){
+  async function trackEvent(eventName,gameKey=null,metadata={}){
   if(!client||!user)return;
   try{await client.from('np_events').insert({session_id:analyticsSessionId,event_name:eventName,game_key:gameKey,metadata});}catch(error){console.warn('NeuroPlay analytics:',error.message||error);}
  }
@@ -87,7 +87,7 @@
   busy=true;render();status('Iniciando sesión…');
   const {data,error}=await client.auth.signInWithPassword({email,password});busy=false;
   if(error){status(error.message,true);render();return;}
-  user=data.user;render();await checkAdmin();await trackEvent('app_open');await sync('merge');
+  user=data.user;render();await checkAdmin();await trackEvent('login');await trackEvent('app_open');await sync('merge');
  }
  async function logout(){
   if(!client||!user)return;busy=true;render();
