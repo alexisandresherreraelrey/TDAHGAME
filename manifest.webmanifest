@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "NeuroPlay — Entrena tu mente",
+  "short_name": "NeuroPlay",
+  "description": "Tu gimnasio mental personalizado mediante juegos y desafíos breves.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B15",
+  "theme_color": "#0B0B15",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
