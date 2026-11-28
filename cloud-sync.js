@@ -28,7 +28,7 @@
   const {data,error}=await client.auth.getSession();if(error)status(error.message,true);
   user=data.session?.user||null;render();
   status(user?'Cuenta conectada. Revisando respaldo…':'Conecta una cuenta para sincronizar tu progreso entre dispositivos.');
-  client.auth.onAuthStateChange((event,session)=>{user=session?.user||null;render();if(user&&event==='SIGNED_IN')trackEvent('app_open');});
+  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;render();});
   if(user){await trackEvent('app_open');await sync('merge');}
  }
  async function register(){
@@ -49,7 +49,7 @@
    render();return;
   }
   user=data.session?.user||null;render();
-  if(data.session)await sync('merge');else status('Cuenta creada. Revisa tu correo para confirmar la dirección.');
+  if(data.session){await trackEvent('app_open');await sync('merge');}else status('Cuenta creada. Revisa tu correo para confirmar la dirección.');
  }
  async function login(){
   if(!client)return status('Configura primero las credenciales de Supabase.',true);
