@@ -3,7 +3,36 @@
  'use strict';
  const config=window.NEUROPLAY_SUPABASE_CONFIG||{};
  const configured=!!(config.url&&config.anonKey&&!config.url.includes('TU-PROYECTO')&&!config.anonKey.includes('TU-ANON'));
- let client=null,user=null,busy=false;
+ let client=null,user=null,busy=false,adminAllowed=false;
+ function setMetric(id,value){const el=$(id);if(el)el.textContent=Number(value||0).toLocaleString('es-CL');}
+ function renderAdmin(data){
+  setMetric('np-m-users',data.registered_users);setMetric('np-m-confirmed',data.confirmed_users);
+  setMetric('np-m-dau',data.active_today);setMetric('np-m-wau',data.active_7d);setMetric('np-m-mau',data.active_30d);
+  setMetric('np-m-sessions',data.sessions_today);setMetric('np-m-started',data.games_started_7d);setMetric('np-m-completed',data.games_completed_7d);
+  const updated=$('np-admin-updated');if(updated)updated.textContent='Actualizado: '+new Date(data.generated_at).toLocaleString('es-CL');
+  const daily=$('np-admin-daily');if(daily){const rows=data.daily_active_14d||[];const max=Math.max(1,...rows.map(x=>Number(x.users||0)));daily.innerHTML=rows.map(x=>{const height=Math.max(4,Math.round(Number(x.users||0)/max*74));const day=new Date(x.day+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short'});return '<div style="min-width:0;text-align:center"><div style="height:82px;display:flex;align-items:flex-end;justify-content:center"><div title="'+x.users+' usuarios" style="width:100%;max-width:24px;height:'+height+'px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--a),var(--a2))"></div></div><div style="font-size:9px;color:var(--t3);overflow:hidden">'+day+'</div><div style="font-size:10px;color:var(--t);font-weight:700">'+Number(x.users||0)+'</div></div>';}).join('');}
+  const games=$('np-admin-games');if(games){const rows=data.popular_games_30d||[];games.innerHTML=rows.length?rows.map((x,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--s2);border-radius:10px;font-size:12px"><span>'+(i+1)+'. '+String(x.game_key||'Juego')+'</span><strong>'+Number(x.plays||0)+' partidas</strong></div>').join(''):'<p style="font-size:12px;color:var(--t3)">Todavía no hay partidas registradas.</p>';}
+ }
+ async function checkAdmin(){
+  adminAllowed=false;
+  const entry=$('np-admin-entry'),panel=$('np-admin-panel');
+  if(entry)entry.style.display='none';if(panel)panel.style.display='none';
+  if(!client||!user)return;
+  const {data,error}=await client.rpc('np_admin_analytics');
+  if(error)return;
+  adminAllowed=true;if(entry)entry.style.display='block';
+  renderAdmin(data||{});
+ }
+ async function loadAdmin(){
+  if(!adminAllowed||!client||!user)return;
+  const error=$('np-admin-error');if(error)error.textContent='Cargando métricas…';
+  const {data, error:rpcError}=await client.rpc('np_admin_analytics');
+  if(rpcError){if(error)error.textContent='No se pudieron cargar las métricas: '+rpcError.message;return;}
+  renderAdmin(data||{});if(error)error.textContent='';
+ }
+ window.npOpenAdmin=()=>{if(!adminAllowed)return;const p=$('np-admin-panel');if(p)p.style.display='block';loadAdmin();};
+ window.npCloseAdmin=()=>{const p=$('np-admin-panel');if(p)p.style.display='none';};
+ window.npLoadAdmin=loadAdmin;
  const analyticsSessionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'np-'+Date.now()+'-'+Math.random().toString(36).slice(2);
  const trackedAppOpen=new Set();
  async function trackEvent(eventName,gameKey=null,metadata={}){
@@ -28,8 +57,8 @@
   const {data,error}=await client.auth.getSession();if(error)status(error.message,true);
   user=data.session?.user||null;render();
   status(user?'Cuenta conectada. Revisando respaldo…':'Conecta una cuenta para sincronizar tu progreso entre dispositivos.');
-  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;render();});
-  if(user){await trackEvent('app_open');await sync('merge');}
+  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;render();checkAdmin();});
+  if(user){await checkAdmin();await trackEvent('app_open');await sync('merge');}
  }
  async function register(){
   if(!client)return status('Configura primero las credenciales de Supabase.',true);
@@ -49,7 +78,7 @@
    render();return;
   }
   user=data.session?.user||null;render();
-  if(data.session){await trackEvent('app_open');await sync('merge');}else status('Cuenta creada. Revisa tu correo para confirmar la dirección.');
+  if(data.session){await checkAdmin();await trackEvent('app_open');await sync('merge');}else status('Cuenta creada. Revisa tu correo para confirmar la dirección.');
  }
  async function login(){
   if(!client)return status('Configura primero las credenciales de Supabase.',true);
@@ -58,7 +87,7 @@
   busy=true;render();status('Iniciando sesión…');
   const {data,error}=await client.auth.signInWithPassword({email,password});busy=false;
   if(error){status(error.message,true);render();return;}
-  user=data.user;render();await trackEvent('app_open');await sync('merge');
+  user=data.user;render();await checkAdmin();await trackEvent('app_open');await sync('merge');
  }
  async function logout(){
   if(!client||!user)return;busy=true;render();
