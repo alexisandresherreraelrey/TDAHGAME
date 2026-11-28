@@ -152,6 +152,8 @@ body{font-family:'Inter',sans-serif;background:var(--s);color:var(--t);overflow:
 .result-stat .rs-val{font-size:20px;font-weight:800;color:var(--t)}.result-stat .rs-lbl{font-size:10px;color:var(--t4);margin-top:2px;font-weight:600}
 .result-stars{font-size:32px;margin-bottom:16px;letter-spacing:4px}
 .zen-card{background:var(--s2);border:1px solid var(--b);border-radius:20px;padding:20px;text-align:center;margin-bottom:10px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+ .zen-choice{border:1px solid var(--b);background:var(--s3);color:var(--t);padding:10px 16px;border-radius:12px;font:600 12px inherit;cursor:pointer}.zen-choice:active{transform:scale(.96)}
+ .breath-circle{animation:none;transition:transform 4s ease-in-out,opacity 4s ease-in-out}.breath-circle.inhale{transform:scale(1.3);opacity:1}.breath-circle.hold{transform:scale(1.3);opacity:.9}.breath-circle.exhale{transform:scale(.8);opacity:.75}
 .zen-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--a3),var(--a5));opacity:0;transition:opacity .3s}
 .zen-card:hover{border-color:rgba(16,185,129,.25);transform:translateY(-3px);box-shadow:0 8px 25px rgba(16,185,129,.08)}
 .zen-card:hover::before{opacity:1}.zen-card .zen-icon{font-size:38px;margin-bottom:8px;transition:transform .3s}
@@ -327,18 +329,24 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 </div>
 
 <div class="screen" id="scr-zen">
-<p class="greeting">Zen Zone</p>
-<p class="subgreet">Un espacio sin objetivos, solo calma</p>
-<div class="zen-card" onclick="startBreath()"><div class="zen-icon">🫁</div><h4>Respiración guiada</h4><p>1, 3 o 5 minutos para calmarse</p></div>
-<div class="zen-card"><div class="zen-icon">🏖️</div><h4>Arena cinética</h4><p>Toca y crea patrones relajantes</p></div>
-<div class="zen-card"><div class="zen-icon">🎨</div><h4>Mandalas</h4><p>Patrones geométricos para colorear</p></div>
-<div class="zen-card"><div class="zen-icon">🎵</div><h4>Sonidos ambientales</h4><p>Lluvia, bosque, olas o silencio</p></div>
-<div id="breath-box" style="display:none;text-align:center;padding:36px 0">
-<div class="breath-circle" id="breath-circle">Inhala</div>
-<p style="font-size:13px;color:var(--t3);margin-top:20px;font-weight:500">Sigue el círculo. Sin prisa.</p>
-<button class="btn-start" onclick="stopBreath()" style="margin-top:28px">Detener</button>
+<p class="greeting">Zen Zone</p><p class="subgreet">Un espacio sin objetivos, solo calma</p>
+<div id="zen-menu">
+<div class="zen-card" onclick="openZenTool('breath')"><div class="zen-icon">🫁</div><h4>Respiración guiada</h4><p>Ejercicios de 1, 3 o 5 minutos</p></div>
+<div class="zen-card" onclick="openZenTool('sand')"><div class="zen-icon">🏖️</div><h4>Arena cinética</h4><p>Dibuja y crea patrones con el dedo</p></div>
+<div class="zen-card" onclick="openZenTool('mandala')"><div class="zen-icon">🎨</div><h4>Mandalas</h4><p>Colorea patrones geométricos</p></div>
+<div class="zen-card" onclick="openZenTool('sounds')"><div class="zen-icon">🎵</div><h4>Sonidos ambientales</h4><p>Lluvia, bosque, olas y ruido suave</p></div>
 </div>
+<div id="zen-tool" style="display:none">
+<button class="btn-start" onclick="closeZenTool()" style="margin:4px 0 18px;background:var(--s3)">← Volver a Zen Zone</button>
+<div id="zen-breath" style="display:none;text-align:center">
+<h3 style="color:var(--t);margin:0 0 8px">Respiración guiada</h3><p style="color:var(--t3);font-size:12px">Inhala 4 segundos · mantén 2 · exhala 6</p>
+<div style="display:flex;justify-content:center;gap:8px;margin:18px 0"><button class="zen-choice" onclick="startBreath(1)">1 min</button><button class="zen-choice" onclick="startBreath(3)">3 min</button><button class="zen-choice" onclick="startBreath(5)">5 min</button></div>
+<div id="breath-box" style="display:none;text-align:center;padding:12px 0"><div class="breath-circle" id="breath-circle">Inhala</div><p id="breath-countdown" style="font-size:13px;color:var(--t3)">01:00 restantes</p><button class="btn-start" onclick="stopBreath()" style="margin-top:14px">Detener</button></div>
 </div>
+<div id="zen-sand" style="display:none;text-align:center"><h3 style="color:var(--t)">Arena cinética</h3><p style="color:var(--t3);font-size:12px">Desliza el dedo o cursor para dibujar. Limpia para comenzar de nuevo.</p><canvas id="zen-sand-canvas" width="640" height="420" style="width:100%;max-width:640px;border-radius:18px;background:#17232a;touch-action:none;border:1px solid var(--b)"></canvas><button class="zen-choice" onclick="clearZenCanvas('zen-sand-canvas')">Limpiar arena</button></div>
+<div id="zen-mandala" style="display:none;text-align:center"><h3 style="color:var(--t)">Mandalas</h3><p style="color:var(--t3);font-size:12px">Toca los pétalos para cambiar sus colores.</p><canvas id="zen-mandala-canvas" width="640" height="640" style="width:100%;max-width:420px;border-radius:18px;background:#101522;touch-action:manipulation;border:1px solid var(--b)"></canvas><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="zen-choice" onclick="drawMandala()">Nuevo diseño</button><button class="zen-choice" onclick="saveMandala()">Guardar imagen</button></div></div>
+<div id="zen-sounds" style="display:none;text-align:center"><h3 style="color:var(--t)">Sonidos ambientales</h3><p style="color:var(--t3);font-size:12px">Elige un ambiente. El audio se genera en tu dispositivo.</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px"><button class="zen-choice" onclick="playZenSound('rain')">🌧️ Lluvia</button><button class="zen-choice" onclick="playZenSound('forest')">🌲 Bosque</button><button class="zen-choice" onclick="playZenSound('waves')">🌊 Olas</button><button class="zen-choice" onclick="playZenSound('noise')">🤍 Ruido suave</button></div><button class="btn-start" onclick="stopZenSound()" style="margin-top:16px">Detener sonido</button><p id="zen-sound-status" style="font-size:12px;color:var(--t3)">Audio detenido</p></div>
+</div></div>
 
 <div class="screen" id="scr-progress">
 <p class="greeting" style="text-align:center">Tu progreso</p>
@@ -1696,26 +1704,36 @@ function endColorGame() {
   });
 }
 
-// ===================== BREATHING =====================
-let breathTimer = null;
-function startBreath() {
-  document.getElementById('breath-box').style.display = 'block';
-  const circle = document.getElementById('breath-circle');
-  let phase = 0;
-  const phases = ['Inhala','Mantén','Exhala','Mantén'];
-  circle.textContent = phases[0];
-  breathTimer = setInterval(() => {
-    phase = (phase + 1) % 4;
-    circle.textContent = phases[phase];
-  }, 4000);
-  state.quests.zen = 1;
-  save();
-  updateUI();
+// ===================== ZEN ZONE =====================
+let breathTimer=null, breathEndsAt=0, zenAudioCtx=null, zenAudioNodes=[];
+function openZenTool(tool){
+ document.getElementById('zen-menu').style.display='none';document.getElementById('zen-tool').style.display='block';
+ ['breath','sand','mandala','sounds'].forEach(x=>document.getElementById('zen-'+x).style.display=x===tool?'block':'none');
+ if(tool==='sand')initSand();if(tool==='mandala')drawMandala();
 }
-function stopBreath() {
-  if (breathTimer) clearInterval(breathTimer);
-  document.getElementById('breath-box').style.display = 'none';
+function closeZenTool(){stopBreath();stopZenSound();document.getElementById('zen-tool').style.display='none';document.getElementById('zen-menu').style.display='block';}
+function startBreath(minutes=1){
+ stopBreath();const box=document.getElementById('breath-box'),circle=document.getElementById('breath-circle');
+ box.style.display='block';breathEndsAt=Date.now()+minutes*60000;
+ const phases=[['Inhala',4000,'inhale'],['Mantén',2000,'hold'],['Exhala',6000,'exhale']];let phase=0;
+ function tick(){if(Date.now()>=breathEndsAt){stopBreath();state.quests.zen=1;save();updateUI();showToast('Sesión de respiración completada');return;}
+ const [label,duration,cls]=phases[phase];circle.textContent=label;circle.className='breath-circle '+cls;
+ const remain=Math.max(0,Math.ceil((breathEndsAt-Date.now())/1000));document.getElementById('breath-countdown').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0')+' restantes';
+ phase=(phase+1)%phases.length;breathTimer=setTimeout(tick,duration);}
+ tick();
 }
+function stopBreath(){if(breathTimer){clearTimeout(breathTimer);breathTimer=null;}const box=document.getElementById('breath-box');if(box)box.style.display='none';}
+function clearZenCanvas(id){const c=document.getElementById(id),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(id==='zen-sand-canvas')ctx.fillStyle='#17232a',ctx.fillRect(0,0,c.width,c.height);else drawMandala();}
+let sandReady=false;
+function initSand(){const c=document.getElementById('zen-sand-canvas');if(sandReady)return;sandReady=true;const ctx=c.getContext('2d');ctx.fillStyle='#17232a';ctx.fillRect(0,0,c.width,c.height);let drawing=false,last=null;function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};}c.addEventListener('pointerdown',e=>{drawing=true;last=point(e);c.setPointerCapture(e.pointerId);});c.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.strokeStyle='rgba(224,190,126,.75)';ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.strokeStyle='rgba(255,239,196,.22)';ctx.lineWidth=4;ctx.stroke();last=p;});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>{drawing=false;last=null;}));}
+const zenPalette=['#f59e0b','#34d399','#60a5fa','#f472b6','#c084fc','#f8fafc'];
+function drawMandala(){const c=document.getElementById('zen-mandala-canvas');if(!c)return;const ctx=c.getContext('2d'),cx=320,cy=320;ctx.fillStyle='#101522';ctx.fillRect(0,0,640,640);for(let ring=0;ring<5;ring++){const count=8+ring*4,radius=55+ring*48;for(let i=0;i<count;i++){const angle=i*Math.PI*2/count;ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.beginPath();ctx.ellipse(0,-radius,18+ring*3,38+ring*5,0,0,Math.PI*2);ctx.fillStyle=zenPalette[(i+ring)%zenPalette.length];ctx.globalAlpha=.72;ctx.fill();ctx.strokeStyle='#f8fafc';ctx.globalAlpha=.45;ctx.lineWidth=2;ctx.stroke();ctx.restore();}}ctx.beginPath();ctx.arc(cx,cy,28,0,Math.PI*2);ctx.fillStyle=zenPalette[Math.floor(Math.random()*zenPalette.length)];ctx.fill();}
+function saveMandala(){const a=document.createElement('a');a.download='neuroplay-mandala.png';a.href=document.getElementById('zen-mandala-canvas').toDataURL('image/png');a.click();}
+async function playZenSound(kind){stopZenSound();const AC=window.AudioContext||window.webkitAudioContext;if(!AC){showToast('Audio no disponible en este navegador');return;}zenAudioCtx=new AC();await zenAudioCtx.resume();const ctx=zenAudioCtx,gain=ctx.createGain();gain.gain.value=.12;gain.connect(ctx.destination);zenAudioNodes=[gain];
+ if(kind==='noise'||kind==='rain'||kind==='forest'){const buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(kind==='rain'?.45:.22);const src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;const filter=ctx.createBiquadFilter();filter.type=kind==='rain'?'highpass':'lowpass';filter.frequency.value=kind==='rain'?1800:kind==='forest'?900:1200;src.connect(filter);filter.connect(gain);src.start();zenAudioNodes.push(src,filter);if(kind==='forest'){for(let i=0;i<3;i++){const osc=ctx.createOscillator(),g=ctx.createGain();osc.type='sine';osc.frequency.value=900+i*170;g.gain.value=.012;osc.connect(g);g.connect(gain);osc.start();zenAudioNodes.push(osc,g);}}}
+ else {const osc=ctx.createOscillator(),lfo=ctx.createOscillator(),mod=ctx.createGain();osc.type='sine';osc.frequency.value=110;lfo.frequency.value=.12;mod.gain.value=35;lfo.connect(mod);mod.connect(osc.frequency);osc.connect(gain);osc.start();lfo.start();zenAudioNodes.push(osc,lfo,mod);}
+ document.getElementById('zen-sound-status').textContent='Reproduciendo: '+({rain:'Lluvia',forest:'Bosque',waves:'Olas',noise:'Ruido suave'}[kind]);}
+function stopZenSound(){zenAudioNodes.forEach(n=>{try{if(n.stop)n.stop();else if(n.disconnect)n.disconnect();}catch(e){}});zenAudioNodes=[];if(zenAudioCtx){zenAudioCtx.close().catch(()=>{});zenAudioCtx=null;}const status=document.getElementById('zen-sound-status');if(status)status.textContent='Audio detenido';}
 
 // ===================== SHOP =====================
 function renderShop() {
