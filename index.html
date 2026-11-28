@@ -2078,6 +2078,7 @@ function applyTheme() {
 function renderAchievements() {
   const list=document.getElementById('achieve-list');
   if(!list)return;
+  list.innerHTML='';
   const rows=state.history||[];
   const uniqueGames=new Set(rows.map(x=>x.game));
   const definitions=[
@@ -2129,7 +2130,7 @@ function renderAchievements() {
   });
   if(newlyUnlocked.length){
     save();
-    setTimeout(()=>showToast('Insignia desbloqueada: '+newlyUnlocked[0]),0);
+    setTimeout(()=>{updateUI();showToast('Insignia desbloqueada: '+newlyUnlocked[0]);},0);
   }
 }
 
