@@ -1599,7 +1599,7 @@ function endReactionGame() {
 // ===================== PATTERN LOCK =====================
 let patState = {score:0,level:1,sequence:[],player:[],active:false,streak:0};
 function startPatternGame() {
-  patState = {score:0,level:1,sequence:[],player:[],active:false,streak:0};
+  patState = {score:0,level:1,sequence:[],player:[],active:true,streak:0};
   document.getElementById('pat-result').classList.remove('active');
   document.getElementById('pat-start').style.display = 'none';
   document.getElementById('pat-score').textContent = '0';
