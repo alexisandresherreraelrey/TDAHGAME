@@ -11,6 +11,7 @@
   if(email)email.textContent=user?user.email:'Sin sesión iniciada';
   if(auth)auth.style.display=user?'none':'block';if(signed)signed.style.display=user?'block':'none';
   if(sync)sync.disabled=!user||busy;if(out)out.disabled=!user||busy;
+  if(typeof window.npSetAccountGate==='function')window.npSetAccountGate(!!user);
   // Keep the latest operation/status message; rendering controls must not overwrite it.
  }
  async function init(){
