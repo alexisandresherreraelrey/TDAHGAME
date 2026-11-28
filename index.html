@@ -1291,6 +1291,7 @@ function goOnb(n) {
 }
 function finishOnb() {
   state.onboardingDone = true;
+  if(typeof window.npTrackEvent==='function')window.npTrackEvent('onboarding_complete');
   save();
   document.getElementById('onboarding').classList.remove('active');
   const home=document.getElementById('scr-home');
