@@ -496,6 +496,34 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 
 <div class="screen" id="scr-profile">
 <p class="greeting">Perfil</p>
+<div id="np-admin-entry" class="buddy-card" style="display:none;margin:0 0 16px;cursor:default;border:1px solid var(--a)">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+  <div><p class="section-title" style="margin:0 0 4px">Panel de administración</p><p style="font-size:12px;color:var(--t3);margin:0">Métricas generales de NeuroPlay</p></div>
+  <button class="zen-choice" onclick="npOpenAdmin()">Abrir panel</button>
+ </div>
+</div>
+<div id="np-admin-panel" class="buddy-card" style="display:none;margin:0 0 18px;cursor:default">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+  <div><p class="section-title" style="margin:0 0 4px">Administración · NeuroPlay</p><p id="np-admin-updated" style="font-size:11px;color:var(--t3);margin:0">Sin datos cargados</p></div>
+  <button class="zen-choice" onclick="npLoadAdmin()">Actualizar</button>
+ </div>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+  <div class="stat-pill"><div class="num" id="np-m-users">—</div><div class="lbl">Registrados</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-confirmed">—</div><div class="lbl">Confirmados</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-dau">—</div><div class="lbl">Activos hoy</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-wau">—</div><div class="lbl">Activos 7 días</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-mau">—</div><div class="lbl">Activos 30 días</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-sessions">—</div><div class="lbl">Sesiones hoy</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-started">—</div><div class="lbl">Partidas iniciadas · 7d</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-completed">—</div><div class="lbl">Partidas completadas · 7d</div></div>
+ </div>
+ <p class="section-title" style="margin:18px 0 8px">Actividad diaria · últimos 14 días</p>
+ <div id="np-admin-daily" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px"></div>
+ <p class="section-title" style="margin:18px 0 8px">Juegos más utilizados · últimos 30 días</p>
+ <div id="np-admin-games" style="display:grid;gap:8px"><p style="font-size:12px;color:var(--t3)">Todavía no hay partidas registradas.</p></div>
+ <p id="np-admin-error" style="font-size:12px;color:var(--no);margin:12px 0 0"></p>
+ <button class="share-btn" style="margin-top:12px" onclick="npCloseAdmin()">Cerrar panel</button>
+</div>
 <p class="subgreet">Tu identidad en NeuroPlay</p>
 <div class="buddy-card" style="margin:0 0 16px;cursor:default">
  <p class="section-title" style="margin-bottom:6px">Duración de entrenamiento</p>
