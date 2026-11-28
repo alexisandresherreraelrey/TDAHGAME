@@ -11,17 +11,17 @@
   if(email)email.textContent=user?user.email:'Sin sesión iniciada';
   if(auth)auth.style.display=user?'none':'block';if(signed)signed.style.display=user?'block':'none';
   if(sync)sync.disabled=!user||busy;if(out)out.disabled=!user||busy;
-  if(!configured)status('Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.');
-  else if(user)status('Cuenta conectada. Progreso local disponible para sincronizar.');
-  else status('Conecta una cuenta para sincronizar tu progreso entre dispositivos.');
+  // Keep the latest operation/status message; rendering controls must not overwrite it.
  }
  async function init(){
-  if(!configured){render();return;}
+  if(!configured){render();status('Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.');return;}
   if(!window.supabase?.createClient){status('No se pudo cargar el servicio de cuentas.',true);return;}
   client=window.supabase.createClient(config.url,config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const {data,error}=await client.auth.getSession();if(error)status(error.message,true);
   user=data.session?.user||null;render();
-  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;render();if(user)sync('merge');});
+  status(user?'Cuenta conectada. Revisando respaldo…':'Conecta una cuenta para sincronizar tu progreso entre dispositivos.');
+  client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;render();});
+  if(user)await sync('merge');
  }
  async function register(){
   if(!client)return status('Configura primero las credenciales de Supabase.',true);
@@ -46,8 +46,8 @@
  async function logout(){
   if(!client||!user)return;busy=true;render();
   const {error}=await client.auth.signOut();busy=false;
-  if(error)status(error.message,true);else{user=null;status('Sesión cerrada. Tu copia local permanece en este dispositivo.');}
-  render();
+  if(error)status(error.message,true);else{user=null;}
+  render();if(!error)status('Sesión cerrada. Tu copia local permanece en este dispositivo.');
  }
  function snapshot(){
   const keys=['np_xp','np_coins','np_level','np_streak','np_sessions','np_best','np_quests','np_skins','np_themes','np_skin','np_theme','np_glvls','np_skills','np_history','np_last_active','np_preferences','np_inky_color','np_inky_expression','np_inky_accessory','np_inky_style','np_inky_name','np_achievement_claims'];
@@ -68,8 +68,16 @@
    if(error)throw error;
    const local=snapshot();
    if(data?.progress){
-    if(mode==='download'||!hasLocalProgress())restore(data.progress);
-    else {const {error:upsertError}=await client.from('np_progress').upsert({user_id:user.id,schema_version:1,progress:local},{onConflict:'user_id'});if(upsertError)throw upsertError;}
+    if(mode==='download'){
+     restore(data.progress);
+    }else if(mode==='upload'){
+     const {error:upsertError}=await client.from('np_progress').upsert({user_id:user.id,schema_version:1,progress:local},{onConflict:'user_id'});if(upsertError)throw upsertError;
+    }else if(hasLocalProgress()){
+     status('Hay progreso en este dispositivo y un respaldo en la nube. Elige “Guardar en la nube” para subir este dispositivo o “Restaurar respaldo” para descargar el de la nube.');
+     return;
+    }else{
+     restore(data.progress);
+    }
    }else{
     const {error:insertError}=await client.from('np_progress').insert({user_id:user.id,schema_version:1,progress:local});if(insertError)throw insertError;
    }
