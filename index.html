@@ -344,7 +344,7 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <div id="breath-box" style="display:none;text-align:center;padding:12px 0"><div class="breath-circle" id="breath-circle">Inhala</div><p id="breath-countdown" style="font-size:13px;color:var(--t3)">01:00 restantes</p><button class="btn-start" onclick="stopBreath()" style="margin-top:14px">Detener</button></div>
 </div>
 <div id="zen-sand" style="display:none;text-align:center"><h3 style="color:var(--t)">Arena cinética</h3><p style="color:var(--t3);font-size:12px">Desliza el dedo o cursor para dibujar. Limpia para comenzar de nuevo.</p><canvas id="zen-sand-canvas" width="640" height="420" style="width:100%;max-width:640px;border-radius:18px;background:#17232a;touch-action:none;border:1px solid var(--b)"></canvas><button class="zen-choice" onclick="clearZenCanvas('zen-sand-canvas')">Limpiar arena</button></div>
-<div id="zen-mandala" style="display:none;text-align:center"><h3 style="color:var(--t)">Mandalas</h3><p style="color:var(--t3);font-size:12px">Toca los pétalos para cambiar sus colores.</p><canvas id="zen-mandala-canvas" width="640" height="640" style="width:100%;max-width:420px;border-radius:18px;background:#101522;touch-action:manipulation;border:1px solid var(--b)"></canvas><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="zen-choice" onclick="drawMandala()">Nuevo diseño</button><button class="zen-choice" onclick="saveMandala()">Guardar imagen</button></div></div>
+<div id="zen-mandala" style="display:none;text-align:center"><h3 style="color:var(--t)">Mandalas</h3><p style="color:var(--t3);font-size:12px">Toca los pétalos para cambiar sus colores.</p><canvas id="zen-mandala-canvas" width="640" height="640" style="width:100%;max-width:420px;border-radius:18px;background:#101522;touch-action:manipulation;border:1px solid var(--b)"></canvas><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="zen-choice" onclick="newMandala()">Cambiar diseño</button><span id="mandala-style-label" style="font-size:11px;color:var(--t3);align-self:center">Diseño 1 de 6</span><button class="zen-choice" onclick="saveMandala()">Guardar imagen</button></div></div>
 <div id="zen-sounds" style="display:none;text-align:center"><h3 style="color:var(--t)">Sonidos ambientales</h3><p style="color:var(--t3);font-size:12px">Elige un ambiente. El audio se genera en tu dispositivo.</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px"><button class="zen-choice" onclick="playZenSound('rain')">🌧️ Lluvia</button><button class="zen-choice" onclick="playZenSound('forest')">🌲 Bosque</button><button class="zen-choice" onclick="playZenSound('waves')">🌊 Olas</button><button class="zen-choice" onclick="playZenSound('noise')">🤍 Ruido suave</button></div><button class="btn-start" onclick="stopZenSound()" style="margin-top:16px">Detener sonido</button><p id="zen-sound-status" style="font-size:12px;color:var(--t3)">Audio detenido</p></div>
 </div></div>
 
@@ -1727,15 +1727,47 @@ function clearZenCanvas(id){const c=document.getElementById(id),ctx=c.getContext
 let sandReady=false;
 function initSand(){const c=document.getElementById('zen-sand-canvas');if(sandReady)return;sandReady=true;const ctx=c.getContext('2d');ctx.fillStyle='#17232a';ctx.fillRect(0,0,c.width,c.height);let drawing=false,last=null;function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};}c.addEventListener('pointerdown',e=>{drawing=true;last=point(e);c.setPointerCapture(e.pointerId);});c.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.strokeStyle='rgba(224,190,126,.75)';ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.strokeStyle='rgba(255,239,196,.22)';ctx.lineWidth=4;ctx.stroke();last=p;});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>{drawing=false;last=null;}));}
 const zenPalette=['#f59e0b','#34d399','#60a5fa','#f472b6','#c084fc','#f8fafc'];
-let mandalaColors=[];
+let mandalaColors=[],mandalaStyle=0;
+const mandalaStyles=[
+ {name:'Flor',rings:5,base:8,step:4,shape:'petal'},
+ {name:'Estrella',rings:6,base:10,step:2,shape:'star'},
+ {name:'Loto',rings:5,base:12,step:4,shape:'lotus'},
+ {name:'Geometría',rings:5,base:6,step:6,shape:'diamond'},
+ {name:'Sol',rings:4,base:16,step:8,shape:'ray'},
+ {name:'Roseta',rings:7,base:8,step:0,shape:'circle'}
+];
+function newMandala(){
+ mandalaStyle=(mandalaStyle+1)%mandalaStyles.length;mandalaColors=[];
+ drawMandala();
+}
 function drawMandala(){
  const c=document.getElementById('zen-mandala-canvas');if(!c)return;
- const ctx=c.getContext('2d'),cx=320,cy=320;
- if(!mandalaColors.length)mandalaColors=Array.from({length:5},(_,ring)=>Array.from({length:8+ring*4},(_,i)=>zenPalette[(i+ring)%zenPalette.length]));
+ const ctx=c.getContext('2d'),cx=320,cy=320,style=mandalaStyles[mandalaStyle];
+ if(!mandalaColors.length)mandalaColors=Array.from({length:style.rings},(_,ring)=>Array.from({length:style.base+ring*style.step},(_,i)=>zenPalette[(i+ring+mandalaStyle)%zenPalette.length]));
  ctx.fillStyle='#101522';ctx.fillRect(0,0,640,640);
- for(let ring=0;ring<5;ring++){const count=8+ring*4,radius=55+ring*48;for(let i=0;i<count;i++){const angle=i*Math.PI*2/count;ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.beginPath();ctx.ellipse(0,-radius,18+ring*3,38+ring*5,0,0,Math.PI*2);ctx.fillStyle=mandalaColors[ring][i];ctx.globalAlpha=.82;ctx.fill();ctx.strokeStyle='#f8fafc';ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.stroke();ctx.restore();}}
- ctx.beginPath();ctx.arc(cx,cy,28,0,Math.PI*2);ctx.fillStyle=zenPalette[2];ctx.fill();
- if(!c.dataset.colorTap){c.dataset.colorTap='1';c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width-320,y=(e.clientY-r.top)*640/r.height-320,dist=Math.hypot(x,y);if(dist<35||dist>310)return;const ring=Math.max(0,Math.min(4,Math.round((dist-55)/48)));const count=8+ring*4;let angle=Math.atan2(x,-y);if(angle<0)angle+=Math.PI*2;const idx=Math.round(angle/(Math.PI*2/count))%count;const current=zenPalette.indexOf(mandalaColors[ring][idx]);mandalaColors[ring][idx]=zenPalette[(current+1)%zenPalette.length];drawMandala();});}
+ for(let ring=0;ring<style.rings;ring++){
+  const count=style.base+ring*style.step,radius=48+ring*(250/style.rings);
+  for(let i=0;i<count;i++){
+   const angle=i*Math.PI*2/count;
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.beginPath();
+   if(style.shape==='petal'||style.shape==='lotus')ctx.ellipse(0,-radius,style.shape==='lotus'?12+ring*2:17+ring*2,style.shape==='lotus'?48+ring*4:34+ring*5,0,0,Math.PI*2);
+   else if(style.shape==='star'){ctx.moveTo(0,-radius-30-ring*2);ctx.lineTo(15+ring*2,-radius);ctx.lineTo(0,-radius+25+ring*2);ctx.lineTo(-15-ring*2,-radius);ctx.closePath();}
+   else if(style.shape==='diamond'){ctx.moveTo(0,-radius-28);ctx.lineTo(19+ring*2,-radius);ctx.lineTo(0,-radius+28);ctx.lineTo(-19-ring*2,-radius);ctx.closePath();}
+   else if(style.shape==='ray'){ctx.moveTo(-7,-radius-36);ctx.lineTo(7,-radius-36);ctx.lineTo(13,-radius+28);ctx.lineTo(-13,-radius+28);ctx.closePath();}
+   else ctx.arc(0,-radius,14+ring*2,0,Math.PI*2);
+   ctx.fillStyle=mandalaColors[ring][i];ctx.globalAlpha=.84;ctx.fill();ctx.strokeStyle='#f8fafc';ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  }
+ }
+ ctx.beginPath();ctx.arc(cx,cy,style.shape==='sun'?34:28,0,Math.PI*2);ctx.fillStyle=zenPalette[(mandalaStyle+2)%zenPalette.length];ctx.fill();
+ const label=document.getElementById('mandala-style-label');if(label)label.textContent=style.name+' · '+(mandalaStyle+1)+' de '+mandalaStyles.length;
+ if(!c.dataset.colorTap){c.dataset.colorTap='1';c.addEventListener('pointerdown',e=>{
+  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width-320,y=(e.clientY-r.top)*640/r.height-320,dist=Math.hypot(x,y);
+  if(dist<30||dist>310)return;
+  const ring=Math.max(0,Math.min(style.rings-1,Math.round((dist-48)/(250/style.rings))));
+  const count=style.base+ring*style.step;let angle=Math.atan2(x,-y);if(angle<0)angle+=Math.PI*2;
+  const idx=Math.round(angle/(Math.PI*2/count))%count,current=zenPalette.indexOf(mandalaColors[ring][idx]);
+  mandalaColors[ring][idx]=zenPalette[(current+1)%zenPalette.length];drawMandala();
+ });}
 }
 function saveMandala(){const a=document.createElement('a');a.download='neuroplay-mandala.png';a.href=document.getElementById('zen-mandala-canvas').toDataURL('image/png');a.click();}
 async function playZenSound(kind){stopZenSound();const AC=window.AudioContext||window.webkitAudioContext;if(!AC){showToast('Audio no disponible en este navegador');return;}zenAudioCtx=new AC();await zenAudioCtx.resume();const ctx=zenAudioCtx,gain=ctx.createGain();gain.gain.value=.12;gain.connect(ctx.destination);zenAudioNodes=[gain];
