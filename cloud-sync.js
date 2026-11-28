@@ -29,7 +29,8 @@
   if(!email||!password)return status('Ingresa correo y contraseña.',true);
   if(password.length<8)return status('La contraseña debe tener al menos 8 caracteres.',true);
   busy=true;render();status('Creando cuenta…');
-  const {data,error}=await client.auth.signUp({email,password});busy=false;
+  const emailRedirectTo=window.location.origin+window.location.pathname;
+  const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo}});busy=false;
   if(error){status(error.message,true);render();return;}
   user=data.session?.user||null;render();
   if(data.session)await sync('merge');else status('Cuenta creada. Revisa tu correo para confirmar la dirección.');
