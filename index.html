@@ -517,6 +517,16 @@ button:disabled { opacity:.55; cursor:not-allowed; }
   <div class="stat-pill"><div class="num" id="np-m-started">—</div><div class="lbl">Partidas iniciadas · 7d</div></div>
   <div class="stat-pill"><div class="num" id="np-m-completed">—</div><div class="lbl">Partidas completadas · 7d</div></div>
  </div>
+ <p class="section-title" style="margin:18px 0 8px">Embudo de activación</p>
+ <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+  <div class="stat-pill"><div class="num" id="np-m-signups">—</div><div class="lbl">Registros · 30d</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-logins">—</div><div class="lbl">Inicios sesión · 7d</div></div>
+  <div class="stat-pill"><div class="num" id="np-m-onboarding">—</div><div class="lbl">Onboarding · 30d</div></div>
+ </div>
+ <p class="section-title" style="margin:18px 0 8px">Retención por cohortes</p>
+ <p style="font-size:11px;color:var(--t3);margin:0 0 8px">Usuarios agrupados por fecha de registro. D1 y D7 muestran quién volvió al día 1 y al día 7.</p>
+ <div style="display:grid;grid-template-columns:1.1fr .8fr .8fr .8fr;gap:5px;padding:8px 6px;background:var(--s2);border-radius:9px;font-size:10px;font-weight:700"><span>Cohorte</span><span>Altas</span><span>D1</span><span>D7</span></div>
+ <div id="np-admin-cohorts"></div>
  <p class="section-title" style="margin:18px 0 8px">Actividad diaria · últimos 14 días</p>
  <div id="np-admin-daily" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px"></div>
  <p class="section-title" style="margin:18px 0 8px">Juegos más utilizados · últimos 30 días</p>
