@@ -1046,6 +1046,28 @@ document.addEventListener('click',e=>{const b=e.target.closest('.inky-color');if
 
 // ===================== INKY: REACCIONES CONTEXTUALES =====================
 let inkyReactionTimer=null;
+const INKY_MILESTONES={
+ 3:{expression:'happy',message:'¡Nivel 3! Siento que estamos encontrando nuevas formas de avanzar. Ya tengo más conexiones.'},
+ 5:{expression:'happy',message:'¡Nivel 5! Nuestra aventura ya tiene historia. Mira cómo he evolucionado.'},
+ 8:{expression:'happy',message:'¡Nivel 8! Llegamos a una nueva red. Esto es fruto de cada sesión que completaste.'}
+};
+function inkyProgressMessage(level,sessionCount,record){
+ const milestone=INKY_MILESTONES[level];
+ if(milestone)return milestone;
+ if(sessionCount===1)return '¡Nuestra primera sesión! Este es el comienzo. Volvamos cuando quieras.';
+ if(sessionCount===5)return 'Cinco sesiones completadas. Ya estamos construyendo un hábito.';
+ if(sessionCount===10)return 'Diez sesiones. Cada desafío suma experiencia y práctica.';
+ if(sessionCount===25)return 'Veinticinco sesiones juntos. Tu constancia merece celebrarse.';
+ if(sessionCount===50)return 'Cincuenta sesiones. Has recorrido un buen camino; sigamos a tu ritmo.';
+ if(record)return '¡Nuevo récord! Has superado tu mejor marca. Vamos por el siguiente desafío.';
+ const lines=[
+  'Sesión completada. No hace falta hacerlo perfecto; lo importante es practicar.',
+  'Buen trabajo. Una sesión más queda registrada en nuestro recorrido.',
+  'Cada desafío es distinto. Lo importante es que sigas practicando.',
+  'Aquí estaré para tu próximo entrenamiento.'
+ ];
+ return lines[(sessionCount-1)%lines.length];
+}
 function reactInky(expression,message){
  const allowed=['smile','happy','sleepy'];
  state.inkyExpression=allowed.includes(expression)?expression:'smile';
@@ -1183,9 +1205,16 @@ function showResult(game, score, xp, stats) {
   if (sk) state.skills[sk] = Math.min(100, (state.skills[sk] || 0) + 5);
 
   updateUI();
-  if(state.level>previousLevel) reactInky('happy','¡Subiste al nivel '+state.level+'! Mi red también evoluciona contigo.');
-  else if(newRecord) reactInky('happy','¡Nuevo récord! Tu constancia está dando resultados.');
-  else reactInky('smile','Sesión completada. Cada práctica cuenta.');
+  const sessionCount=state.sessions;
+  const crossedMilestone=[3,5,8].find(level=>previousLevel<level&&state.level>=level);
+  if(crossedMilestone){
+    const milestone=INKY_MILESTONES[crossedMilestone];
+    reactInky(milestone.expression,milestone.message);
+  } else if(state.level>previousLevel){
+    reactInky('happy','¡Subiste al nivel '+state.level+'! Cada sesión te acerca a una nueva etapa.');
+  } else {
+    reactInky(newRecord?'happy':'smile',inkyProgressMessage(state.level,sessionCount,newRecord));
+  }
   save();
   confetti();
 }
