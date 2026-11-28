@@ -32,7 +32,15 @@
   busy=true;render();status('Creando cuenta…');
   const emailRedirectTo=window.location.origin+window.location.pathname;
   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo}});busy=false;
-  if(error){status(error.message,true);render();return;}
+  if(error){
+   const message=String(error.message||'');
+   if(/duplicate key|users_email_partial_key|already registered|user already registered/i.test(message)){
+    status('Esta cuenta ya fue creada. Revisa tu correo para confirmar la dirección; después inicia sesión.',true);
+   }else if(/over_email_send_rate_limit|after 8 seconds|429/i.test(message)){
+    status('Espera unos segundos antes de solicitar otro correo. Revisa también Spam o Promociones.',true);
+   }else status(message,true);
+   render();return;
+  }
   user=data.session?.user||null;render();
   if(data.session)await sync('merge');else status('Cuenta creada. Revisa tu correo para confirmar la dirección.');
  }
