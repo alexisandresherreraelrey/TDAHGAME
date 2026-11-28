@@ -1213,6 +1213,7 @@ let currentGame = null;
 let gameTimers = [];
 
 function startGame(name) {
+  if(typeof window.npTrackEvent==='function')window.npTrackEvent('game_start',name);
   reactInky('happy','¡Vamos con '+({focus:'Focus Catch',memory:'Memory Flow',impulse:'Impulse Stop',puzzle:'Puzzle Rush',sound:'Sound Maze',reaction:'Reflex Rush',word:'Word Finder',color:'Color Match'}[name]||'este desafío')+'! Concéntrate en la sesión.');
   currentGame = name;
   document.querySelectorAll('.game-screen').forEach(g => g.classList.remove('active'));
@@ -1258,6 +1259,7 @@ function showResult(game, score, xp, stats) {
   state.xp += xp;
   state.coins += Math.floor(xp / 10);
   state.sessions++;
+  if(typeof window.npTrackEvent==='function')window.npTrackEvent('game_complete',game,{score,xp,stats:stats||{}});
 
   // Level up game
   if (score > state.gameLevels[game] * 100) {
