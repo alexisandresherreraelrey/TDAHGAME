@@ -67,7 +67,7 @@
   render();if(!error)status('Sesión cerrada. Tu copia local permanece en este dispositivo.');
  }
  function snapshot(){
-  const keys=['np_xp','np_coins','np_level','np_streak','np_sessions','np_best','np_quests','np_skins','np_themes','np_skin','np_theme','np_glvls','np_skills','np_history','np_last_active','np_preferences','np_inky_color','np_inky_expression','np_inky_accessory','np_inky_style','np_inky_name','np_achievement_claims'];
+  const keys=['np_xp','np_coins','np_level','np_streak','np_sessions','np_best','np_quests','np_skins','np_themes','np_skin','np_theme','np_glvls','np_skills','np_history','np_last_active','np_preferences','np_inky_color','np_inky_expression','np_inky_accessory','np_inky_style','np_inky_name','np_achievement_claims','np_tutorial_seen_focus','np_tutorial_seen_memory','np_tutorial_seen_impulse','np_tutorial_seen_puzzle','np_tutorial_seen_sound','np_tutorial_seen_reaction','np_tutorial_seen_word','np_tutorial_seen_color'];
   const result={};keys.forEach(k=>{const raw=localStorage.getItem(k);if(raw!==null){try{result[k]=JSON.parse(raw);}catch(_){result[k]=raw;}}});
   result._syncedAt=new Date().toISOString();result._app='NeuroPlay';return result;
  }
