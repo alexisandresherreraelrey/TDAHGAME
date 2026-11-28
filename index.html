@@ -43,7 +43,7 @@ body{font-family:'Inter',sans-serif;background:var(--s);color:var(--t);overflow:
 .buddy-card::before{content:'';position:absolute;top:-50px;right:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.1),transparent 70%);animation:fl 5s infinite}
 .buddy-header{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
 .buddy-avatar{width:68px;height:68px;flex-shrink:0;filter:drop-shadow(0 6px 20px rgba(139,92,246,.3));animation:avatarB 3s ease-in-out infinite}
-@keyframes avatarB{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes avatarB{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}.inky-evolving{animation:inkyEvolve .85s cubic-bezier(.2,.8,.2,1)}@keyframes inkyEvolve{0%{transform:scale(.72) rotate(-8deg);opacity:.55}45%{transform:scale(1.18) rotate(5deg);opacity:1;filter:drop-shadow(0 0 18px rgba(167,139,250,.8))}100%{transform:scale(1) rotate(0)}}.inky-color{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;padding:0}@media(prefers-reduced-motion:reduce){.inky-evolving{animation:none}}
 .buddy-info h3{font-size:17px;font-weight:700;color:var(--t);margin:0 0 3px;display:flex;align-items:center;gap:6px}
 .buddy-info p{font-size:12px;color:var(--t3);margin:0 0 8px;font-weight:500}
 .xp-bar-wrap{width:100%;height:7px;background:var(--s3);border-radius:4px;overflow:hidden}
@@ -937,6 +937,7 @@ function updateUI() {
   }
 
   renderInky();
+  renderAchievements();
 }
 
 
@@ -964,7 +965,9 @@ function inkySvg(size='100%'){
  (stage>=2?'<circle cx="18" cy="20" r="2" fill="#A78BFA"/><circle cx="82" cy="18" r="2" fill="#A78BFA"/>':'')+'</svg>';
 }
 function renderInky(){
- const stage=inkyStage(state.level),names=['Inky inicial','Primeras conexiones','Expansión mental','Nueva red neuronal'];
+ const stage=inkyStage(state.level),previous=state._inkyRenderedStage,names=['Inky inicial','Primeras conexiones','Expansión mental','Nueva red neuronal'];
+ if(previous!==undefined&&stage>previous){showToast('¡Inky evolucionó! '+names[stage]);confetti();['inky-evolution-preview','buddy-avatar','profile-avatar'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('inky-evolving');void el.offsetWidth;el.classList.add('inky-evolving');}});}
+ state._inkyRenderedStage=stage;
  const desc=['Tu compañero de entrenamiento.','Inky desarrolla nuevas conexiones.','Más tentáculos y nuevas expresiones.','Una red de tentáculos que refleja tu constancia.'];
  const count=[2,4,6,8][stage];
  const home=document.getElementById('buddy-avatar');if(home)home.innerHTML=inkySvg('100%');
@@ -1965,6 +1968,9 @@ function renderAchievements() {
     {id:'level5',name:'Nivel 5',desc:'Alcanza el nivel 5',icon:'⭐',rarity:'bronze',check:()=>state.level>=5},
     {id:'level10',name:'Nivel 10',desc:'Alcanza el nivel 10',icon:'⭐',rarity:'silver',check:()=>state.level>=10},
     {id:'level25',name:'Nivel 25',desc:'Alcanza el nivel 25',icon:'⭐',rarity:'gold',check:()=>state.level>=25},
+    {id:'inky1',name:'Nuevas conexiones',desc:'Desbloquea la primera evolución de Inky',icon:'🪼',rarity:'bronze',check:()=>state.level>=3},
+    {id:'inky2',name:'Expansión',desc:'Desbloquea la segunda evolución de Inky',icon:'✨',rarity:'silver',check:()=>state.level>=5},
+    {id:'inky3',name:'Red neuronal',desc:'Alcanza la evolución avanzada de Inky',icon:'🌌',rarity:'gold',check:()=>state.level>=8},
     {id:'focus500',name:'Ojo de halcón',desc:'500 pts en Focus Catch',icon:'👁️',rarity:'silver',check:()=>(state.best.focus||0)>=500},
     {id:'memory10',name:'Memoria de elefante',desc:'Nivel 10 en Memory Flow',icon:'🧠',rarity:'gold',check:()=>(state.best.memory||0)>=500},
     {id:'impulse200',name:'Control total',desc:'200 pts en Impulse Stop',icon:'🛑',rarity:'silver',check:()=>(state.best.impulse||0)>=200},
