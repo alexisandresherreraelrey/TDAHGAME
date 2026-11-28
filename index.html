@@ -269,7 +269,31 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <button class="onb-skip" onclick="finishOnb()">Saltar tutorial</button>
 </div>
 
-<div class="screen active" id="scr-home">
+<div class="screen active" id="scr-account" style="padding-top:28px">
+ <div style="min-height:72vh;display:flex;flex-direction:column;justify-content:center">
+  <div style="text-align:center;margin-bottom:24px">
+   <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;letter-spacing:-1.5px;background:linear-gradient(100deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent">NeuroPlay</div>
+   <p style="font-size:13px;color:var(--t3);margin-top:6px">Tu gimnasio mental. Tu progreso, siempre contigo.</p>
+  </div>
+  <div class="buddy-card" style="margin:0 0 16px;cursor:default">
+ <p class="section-title" style="margin-bottom:6px">Cuenta y respaldo en la nube</p>
+ <p id="np-account-email-label" style="font-size:12px;color:var(--t2);margin:0 0 10px">Sin sesión iniciada</p>
+ <div id="np-account-auth">
+  <input id="np-auth-email" type="email" autocomplete="email" placeholder="Correo electrónico" aria-label="Correo electrónico" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:var(--t);margin-bottom:8px;font:inherit">
+  <input id="np-auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Contraseña (mínimo 8 caracteres)" aria-label="Contraseña" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:var(--t);margin-bottom:10px;font:inherit">
+  <div style="display:flex;gap:8px"><button class="btn-start" style="margin:0;flex:1" onclick="npAccountLogin()">Iniciar sesión</button><button class="zen-choice" type="button" style="flex:1" onclick="npAccountRegister()">Crear cuenta</button></div>
+ </div>
+ <div id="np-account-signed" style="display:none">
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="np-sync-button" class="btn-start" style="margin:0;flex:1" onclick="npSyncProgress()">Guardar en la nube</button><button class="zen-choice" type="button" onclick="npDownloadProgress()">Restaurar respaldo</button><button id="np-logout-button" class="zen-choice" type="button" onclick="npAccountLogout()">Cerrar sesión</button></div>
+ </div>
+ <p id="np-account-status" aria-live="polite" style="font-size:11px;color:var(--t3);line-height:1.5;margin:10px 0 0">Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.</p>
+</div>
+
+  <p style="font-size:11px;color:var(--t4);text-align:center;line-height:1.5;margin-top:8px">Inicia sesión o crea tu cuenta para continuar.</p>
+ </div>
+</div>
+
+<div class="screen" id="scr-home">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
 <p class="greeting">¡Hola! 👋</p>
 <div class="coin-display" id="coin-display">🪙 0</div>
@@ -402,19 +426,6 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <div class="screen" id="scr-profile">
 <p class="greeting">Perfil</p>
 <p class="subgreet">Tu identidad en NeuroPlay</p>
-<div class="buddy-card" style="margin:0 0 16px;cursor:default">
- <p class="section-title" style="margin-bottom:6px">Cuenta y respaldo en la nube</p>
- <p id="np-account-email-label" style="font-size:12px;color:var(--t2);margin:0 0 10px">Sin sesión iniciada</p>
- <div id="np-account-auth">
-  <input id="np-auth-email" type="email" autocomplete="email" placeholder="Correo electrónico" aria-label="Correo electrónico" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:var(--t);margin-bottom:8px;font:inherit">
-  <input id="np-auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="Contraseña (mínimo 8 caracteres)" aria-label="Contraseña" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:var(--t);margin-bottom:10px;font:inherit">
-  <div style="display:flex;gap:8px"><button class="btn-start" style="margin:0;flex:1" onclick="npAccountLogin()">Iniciar sesión</button><button class="zen-choice" type="button" style="flex:1" onclick="npAccountRegister()">Crear cuenta</button></div>
- </div>
- <div id="np-account-signed" style="display:none">
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="np-sync-button" class="btn-start" style="margin:0;flex:1" onclick="npSyncProgress()">Guardar en la nube</button><button class="zen-choice" type="button" onclick="npDownloadProgress()">Restaurar respaldo</button><button id="np-logout-button" class="zen-choice" type="button" onclick="npAccountLogout()">Cerrar sesión</button></div>
- </div>
- <p id="np-account-status" aria-live="polite" style="font-size:11px;color:var(--t3);line-height:1.5;margin:10px 0 0">Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.</p>
-</div>
 <div class="buddy-card" style="margin:0 0 16px;cursor:default">
  <p class="section-title" style="margin-bottom:6px">Duración de entrenamiento</p>
  <p style="font-size:12px;color:var(--t3);margin:0 0 12px">Ajusta cuánto tiempo quieres dedicar. La rutina elegirá la cantidad de desafíos según tu disponibilidad.</p>
@@ -864,7 +875,9 @@ const COLORS = [
 // ===================== INIT =====================
 function npBootApp() {
   const onboarding = document.getElementById('onboarding');
-  if (onboarding) onboarding.classList.toggle('active', !state.onboardingDone);
+  if (onboarding) onboarding.classList.remove('active');
+  const nav = document.querySelector('.bottom-nav');
+  if (nav) nav.style.display = 'none';
   updateUI();
   renderShop();
   renderAchievements();
@@ -873,6 +886,28 @@ function npBootApp() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', npBootApp, { once: true });
 else npBootApp();
 
+window.npAccountIsAuthenticated = false;
+window.npSetAccountGate = function(isAuthenticated) {
+  window.npAccountIsAuthenticated = !!isAuthenticated;
+  const account=document.getElementById('scr-account');
+  const nav=document.querySelector('.bottom-nav');
+  if(account)account.classList.toggle('active',!isAuthenticated);
+  if(nav)nav.style.display=isAuthenticated?'flex':'none';
+  if(!isAuthenticated){
+    document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+    if(account)account.classList.add('active');
+    document.getElementById('onboarding')?.classList.remove('active');
+  }else{
+    if(!state.onboardingDone){
+      document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+      document.getElementById('onboarding')?.classList.add('active');
+    }else{
+      document.getElementById('onboarding')?.classList.remove('active');
+      document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+      document.getElementById('scr-home')?.classList.add('active');
+    }
+  }
+};
 function save() {
   npStorage.setItem('np_xp', state.xp);
   npStorage.setItem('np_coins', state.coins);
@@ -1117,6 +1152,7 @@ function reactInky(expression,message){
 
 // ===================== NAVIGATION =====================
 function goTo(screen) {
+  if (!window.npAccountIsAuthenticated) return;
   if(screen==='zen') reactInky('sleepy','Bajamos el ritmo. Este espacio es para hacer una pausa.');
   else if(screen==='games') reactInky('happy','Elige un desafío. Estoy preparado.');
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1148,6 +1184,8 @@ function finishOnb() {
   state.onboardingDone = true;
   save();
   document.getElementById('onboarding').classList.remove('active');
+  const home=document.getElementById('scr-home');
+  if(home)home.classList.add('active');
 }
 
 // ===================== TOAST =====================
