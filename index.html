@@ -402,6 +402,16 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <div class="screen" id="scr-profile">
 <p class="greeting">Perfil</p>
 <p class="subgreet">Tu identidad en NeuroPlay</p>
+<div class="buddy-card" style="margin:0 0 16px;cursor:default">
+ <p class="section-title" style="margin-bottom:6px">Duración de entrenamiento</p>
+ <p style="font-size:12px;color:var(--t3);margin:0 0 12px">Ajusta cuánto tiempo quieres dedicar. La rutina elegirá la cantidad de desafíos según tu disponibilidad.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button class="zen-choice np-time-choice" data-minutes="5" onclick="setTrainingTime(5)">5 minutos</button>
+  <button class="zen-choice np-time-choice" data-minutes="10" onclick="setTrainingTime(10)">10 minutos</button>
+  <button class="zen-choice np-time-choice" data-minutes="15" onclick="setTrainingTime(15)">15 minutos</button>
+ </div>
+ <p id="np-time-note" style="font-size:11px;color:var(--t3);margin:10px 0 0">Rutina breve y flexible.</p>
+</div>
 <div class="buddy-card" style="margin-bottom:16px;cursor:default"><p class="section-title" style="margin-bottom:8px">Nombre de tu compañero</p><div style="display:flex;gap:8px;align-items:center"><input id="inky-name-input" type="text" maxlength="18" value="Inky" aria-label="Nombre de Inky" placeholder="Nombre" style="min-width:0;flex:1;background:var(--s3);color:var(--t);border:1px solid var(--b);border-radius:12px;padding:11px;font:inherit"><button class="zen-choice" type="button" onclick="saveInkyName()">Guardar</button></div><p style="font-size:11px;color:var(--t3);margin:8px 0 0">Puedes cambiarlo cuando quieras. El nombre se guarda en este dispositivo.</p></div>
 <div class="profile-header">
 <div class="profile-avatar" id="profile-avatar"><svg viewBox="0 0 100 100" aria-label="Inky"></svg></div>
@@ -2256,7 +2266,9 @@ function recommendNextTraining(){
   return {id,priority};
  }).sort((a,b)=>b.priority-a.priority);
  const chosen=[]; const usedSkills=new Set();
- for(const item of scored){const skill=NP_GAME_META[item.id].skill;if(!usedSkills.has(skill)){chosen.push(item.id);usedSkills.add(skill);}if(chosen.length===3)break;}
+ const minutes=[5,10,15].includes(Number(state.preferences.minutes))?Number(state.preferences.minutes):10;
+ const targetCount=minutes===5?2:minutes===15?4:3;
+ for(const item of scored){const skill=NP_GAME_META[item.id].skill;if(!usedSkills.has(skill)){chosen.push(item.id);usedSkills.add(skill);}if(chosen.length===targetCount)break;}
  return chosen;
 }
 function npAdjustDifficulty(game,record){
@@ -2269,9 +2281,18 @@ function npAdjustDifficulty(game,record){
 }
 function npRenderTraining(){
  const q=state.trainingQueue.length?state.trainingQueue:recommendNextTraining();
- const labels=q.map((id,i)=>`${i+1}. ${NP_GAME_META[id].title} · Nv. ${state.gameLevels[id]||1}`).join('  •  ');
- const box=document.getElementById('training-games'); if(box)box.textContent=labels;
- const desc=document.getElementById('training-desc'); if(desc)desc.textContent=state.history.length?'Selección basada en tus partidas recientes y variedad de desafíos.':'Tu primera rutina sirve para conocer los juegos y establecer una referencia inicial.';
+ const minutes=[5,10,15].includes(Number(state.preferences.minutes))?Number(state.preferences.minutes):10;
+ const box=document.getElementById('training-games');
+ if(box)box.textContent=q.map((id,i)=>`${i+1}. ${NP_GAME_META[id].title} · Nv. ${state.gameLevels[id]||1}`).join('  •  ');
+ const title=document.getElementById('training-title');if(title)title.textContent=q.length+' desafíos · '+minutes+' minutos';
+ const desc=document.getElementById('training-desc'); if(desc)desc.textContent=state.history.length?'Rutina adaptada a tu tiempo y a tus partidas recientes.':'Tu primera rutina sirve para conocer los juegos y establecer una referencia inicial.';
+ const note=document.getElementById('np-time-note');if(note)note.textContent='Preferencia actual: '+minutes+' minutos por sesión.';
+ document.querySelectorAll('.np-time-choice').forEach(b=>{const selected=Number(b.dataset.minutes)===minutes;b.style.borderColor=selected?'var(--a)':'var(--b)';b.style.color=selected?'var(--a)':'var(--t2)';});
+}
+function setTrainingTime(minutes){
+ if(![5,10,15].includes(Number(minutes)))return;
+ state.preferences={...state.preferences,minutes:Number(minutes)};
+ save();npRenderTraining();showToast('Rutina ajustada a '+minutes+' minutos');
 }
 function startDailyTraining(){
  state.trainingQueue=recommendNextTraining();state.trainingIndex=0;state.trainingStartedAt=Date.now();npRenderTraining();npStartQueuedGame();
@@ -2285,8 +2306,9 @@ function npStartQueuedGame(){
 }
 function npFinishTraining(){
  const duration=Math.max(1,Math.round((Date.now()-state.trainingStartedAt)/60000));
- const completed=state.trainingIndex;const overlay=document.createElement('div');overlay.className='modal-overlay active';overlay.id='np-session-summary';
- overlay.innerHTML=`<div class="modal-box"><div class="modal-icon">🧠</div><h3>Entrenamiento completado</h3><p>Completaste ${completed} de 3 desafíos en aproximadamente ${duration} min. Tu progreso se basa en tus resultados reales de juego.</p><button class="btn-start" onclick="document.getElementById('np-session-summary').remove();goTo('progress')">Ver mi progreso</button><button class="btn-start" style="background:var(--s3);margin-top:8px" onclick="document.getElementById('np-session-summary').remove();goTo('home')">Volver al inicio</button></div>`;
+ const total=state.trainingQueue.length,completed=Math.min(state.trainingIndex,total);
+ const overlay=document.createElement('div');overlay.className='modal-overlay active';overlay.id='np-session-summary';
+ overlay.innerHTML=`<div class="modal-box"><div class="modal-icon">🧠</div><h3>Entrenamiento completado</h3><p>Completaste ${completed} de ${total} desafíos en aproximadamente ${duration} min. Tu progreso se basa en tus resultados reales de juego.</p><button class="btn-start" onclick="document.getElementById('np-session-summary').remove();goTo('progress')">Ver mi progreso</button><button class="btn-start" style="background:var(--s3);margin-top:8px" onclick="document.getElementById('np-session-summary').remove();goTo('home')">Volver al inicio</button></div>`;
  document.getElementById('app').appendChild(overlay);state.trainingQueue=[];state.trainingIndex=0;save();
 }
 // Override the original entry points to add timestamps, honest metrics and sequential training.
