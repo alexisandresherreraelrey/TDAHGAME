@@ -31,7 +31,7 @@
   busy=true;render();status('Creando cuenta…');
   const {data,error}=await client.auth.signUp({email,password});busy=false;
   if(error){status(error.message,true);render();return;}
-  user=data.user||null;render();
+  user=data.session?.user||null;render();
   if(data.session)await sync('merge');else status('Cuenta creada. Revisa tu correo para confirmar la dirección.');
  }
  async function login(){
