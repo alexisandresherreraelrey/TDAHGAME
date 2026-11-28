@@ -432,6 +432,9 @@ button:disabled { opacity:.55; cursor:not-allowed; }
    <button class="zen-choice inky-accessory" type="button" data-accessory="crown" onclick="setInkyAccessory('crown')">Corona · Nv. 3</button>
    <button class="zen-choice inky-accessory" type="button" data-accessory="glasses" onclick="setInkyAccessory('glasses')">Lentes · Nv. 5</button>
    <button class="zen-choice inky-accessory" type="button" data-accessory="halo" onclick="setInkyAccessory('halo')">Aureola · Nv. 8</button>
+   <button class="zen-choice inky-accessory" type="button" data-accessory="star" onclick="setInkyAccessory('star')">Estrella · Nv. 10</button>
+   <button class="zen-choice inky-accessory" type="button" data-accessory="bow" onclick="setInkyAccessory('bow')">Lazo · Nv. 15</button>
+   <button class="zen-choice inky-accessory" type="button" data-accessory="headphones" onclick="setInkyAccessory('headphones')">Audífonos · Nv. 20</button>
   </div>
   <p class="section-title" style="margin:14px 0 8px">Estilo visual</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="zen-choice inky-style" type="button" data-style="classic" onclick="setInkyStyle('classic')">Clásico</button><button class="zen-choice inky-style" type="button" data-style="cosmic" onclick="setInkyStyle('cosmic')">Cósmico</button><button class="zen-choice inky-style" type="button" data-style="neon" onclick="setInkyStyle('neon')">Neón</button></div>
   <p id="inky-custom-note" style="font-size:11px;color:var(--t3);margin:10px 0 0">Los cambios se guardan en este dispositivo. Las evoluciones se desbloquean al subir de nivel.</p>
@@ -1000,7 +1003,10 @@ function inkySvg(size='100%'){
  const decorations={
   crown:state.level>=3?'<path d="M34 27 L31 15 L42 23 L50 10 L58 23 L69 15 L66 29" fill="#FBBF24" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>':'',
   glasses:state.level>=5?'<g fill="none" stroke="#29213D" stroke-width="2.8"><rect x="29" y="41" width="18" height="13" rx="5"/><rect x="53" y="41" width="18" height="13" rx="5"/><path d="M47 47 Q50 44 53 47"/></g>':'',
-  halo:state.level>=8?'<ellipse cx="50" cy="17" rx="17" ry="5" fill="none" stroke="#FBBF24" stroke-width="3"/><ellipse cx="50" cy="17" rx="17" ry="5" fill="#FDE68A" opacity=".18"/>':''
+  halo:state.level>=8?'<ellipse cx="50" cy="17" rx="17" ry="5" fill="none" stroke="#FBBF24" stroke-width="3"/><ellipse cx="50" cy="17" rx="17" ry="5" fill="#FDE68A" opacity=".18"/>':'',
+  star:state.level>=10?'<path d="M50 8 L54 17 L64 18 L57 25 L59 35 L50 30 L41 35 L43 25 L36 18 L46 17 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="1.8" stroke-linejoin="round"/>':'',
+  bow:state.level>=15?'<path d="M43 29 Q29 18 27 30 Q27 41 43 35 Z M57 29 Q71 18 73 30 Q73 41 57 35 Z" fill="#F472B6" stroke="#BE185D" stroke-width="1.8"/><circle cx="50" cy="32" r="4" fill="#FBCFE8" stroke="#BE185D" stroke-width="1.5"/>':'',
+  headphones:state.level>=20?'<path d="M25 48 V41 A25 25 0 0 1 75 41 V48" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/><rect x="21" y="45" width="10" height="18" rx="4" fill="#0EA5E9" stroke="#075985" stroke-width="1.5"/><rect x="69" y="45" width="10" height="18" rx="4" fill="#0EA5E9" stroke="#075985" stroke-width="1.5"/>':''
  };
  const accessorySvg=decorations[accessory]||'';
  const bodyRx=stage===0?28:stage===1?31:stage===2?34:36,bodyRy=stage===0?27:stage===1?29:stage===2?31:33;
@@ -1028,7 +1034,7 @@ function renderInky(){
  document.querySelectorAll('.inky-style').forEach(b=>{const selected=b.dataset.style===(state.inkyStyle||'classic');b.style.borderColor=selected?'var(--a)':'var(--b)';b.style.opacity=selected?'1':'0.82';});
  const nameInput=document.getElementById('inky-name-input');if(nameInput&&nameInput.value!==state.inkyName)nameInput.value=state.inkyName;
  const label=document.getElementById('player-name-label');if(label)label.textContent=state.inkyName;
- const note=document.getElementById('inky-custom-note');if(note)note.textContent='Corona nivel 3 · Lentes nivel 5 · Aureola nivel 8. Los estilos y el nombre se guardan en este dispositivo.';
+ const note=document.getElementById('inky-custom-note');if(note)note.textContent='Colección: corona (Nv. 3), lentes (Nv. 5), aureola (Nv. 8), estrella (Nv. 10), lazo (Nv. 15) y audífonos (Nv. 20). Se desbloquean al subir de nivel y se guardan en este dispositivo.';
 }
 function saveInkyName(){
  const input=document.getElementById('inky-name-input');
@@ -1040,7 +1046,7 @@ function setInkyStyle(style){if(!['classic','cosmic','neon'].includes(style))ret
 function setInkyColor(color){if(!INKY_COLORS.includes(color))return;state.inkyColor=color;save();renderInky();}
 function setInkyExpression(expression){if(!['smile','happy','sleepy'].includes(expression))return;state.inkyExpression=expression;save();renderInky();}
 function setInkyAccessory(accessory){
- const unlocks={none:1,crown:3,glasses:5,halo:8};
+ const unlocks={none:1,crown:3,glasses:5,halo:8,star:10,bow:15,headphones:20};
  if(!(accessory in unlocks))return;
  if(state.level<unlocks[accessory]){showToast('Este accesorio se desbloquea en el nivel '+unlocks[accessory]);return;}
  state.inkyAccessory=accessory;save();renderInky();
