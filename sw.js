@@ -1,6 +1,6 @@
 /* NeuroPlay offline service worker. Bump CACHE_VERSION when app shell changes. */
-const CACHE_VERSION = 'neuroplay-shell-v13';
-const APP_SHELL = ['./index.html', './manifest.webmanifest', './icons/icon.svg'];
+const CACHE_VERSION = 'neuroplay-shell-v14';
+const APP_SHELL = ['./index.html', './manifest.webmanifest', './icons/icon.svg', './cloud-sync.js', './supabase-config.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
