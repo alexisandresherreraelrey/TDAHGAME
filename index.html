@@ -230,6 +230,12 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 .onboarding-overlay.active, .modal-overlay.active, .tutorial-overlay.active, .game-screen.active, .result-overlay.active { pointer-events:auto; visibility:visible; }
 
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
+<meta name="apple-mobile-web-app-title" content="NeuroPlay">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="NeuroPlay">
 </head>
 <body>
 <div id="app">
@@ -2178,6 +2184,14 @@ function simulateNeuroPlayPlus(){showModal('NeuroPlay+','Compra única de demost
 // Fix date-aware daily reward: claim once per calendar day and never grant fictitious skill progress.
 claimDaily=function(){if(state.dailyClaimed)return;state.dailyClaimed=true;state.coins+=50;state.xp+=25;save();updateUI();showToast('Recompensa diaria: +50 monedas · +25 XP');};
 
+</script>
+<script id="np-register-service-worker">
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(function (err) { console.warn('NeuroPlay: no se pudo registrar el modo offline', err); });
+  });
+}
 </script>
 </body>
 </html>
