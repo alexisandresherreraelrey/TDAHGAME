@@ -20,6 +20,16 @@
   if(data?.error)throw new Error(data.error+(data.detail?': '+data.detail:''));
   return data;
  }
+ window.npGenerateVapidKeys=async()=>{
+  try{
+   if(!client||!user)throw new Error('Inicia sesión como administrador.');
+   const {data,error}=await client.functions.invoke('np-admin-push',{body:{action:'generate-vapid-keys'}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   $('np-vapid-public').value=data.publicKey;$('np-vapid-private').value=data.privateKey;$('np-vapid-subject').value=data.subject;
+   $('np-vapid-output').style.display='block';
+   pushStatus('Claves generadas. Guarda los tres valores en los secretos de Supabase antes de activar notificaciones.');
+  }catch(error){pushStatus(error.message||'No se pudieron generar las claves.',true);}
+ };
  window.npEnableAdminPush=async()=>{
   try{
    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('Este navegador no admite notificaciones push.');
