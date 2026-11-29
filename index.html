@@ -531,6 +531,17 @@ button:disabled { opacity:.55; cursor:not-allowed; }
  <p class="section-title" style="margin:18px 0 8px">Alertas de producto</p>
  <p style="font-size:11px;color:var(--t3);margin:0 0 8px">Señales automáticas para detectar fricción y cambios relevantes. Se exige una muestra mínima para evitar falsas alarmas.</p>
  <div style="padding:11px;border:1px solid var(--b);border-radius:12px;background:var(--s2);margin:0 0 10px">
+  <div style="font-size:12px;font-weight:700;color:var(--t);margin-bottom:4px">Configuración inicial de notificaciones</div>
+  <p style="font-size:11px;color:var(--t3);line-height:1.45;margin:0 0 8px">Genera las claves de envío una sola vez. La clave privada debe guardarse como secreto en Supabase; no la compartas ni la publiques.</p>
+  <button class="zen-choice" onclick="npGenerateVapidKeys()" style="font-size:10px;padding:8px 10px">Generar claves VAPID</button>
+  <div id="np-vapid-output" style="display:none;margin-top:10px">
+   <label style="display:block;font-size:10px;color:var(--t3);margin:7px 0 4px">VAPID_PUBLIC_KEY</label><textarea id="np-vapid-public" readonly style="width:100%;min-height:58px;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:8px;font-size:10px;resize:vertical"></textarea>
+   <label style="display:block;font-size:10px;color:var(--t3);margin:7px 0 4px">VAPID_PRIVATE_KEY · secreto</label><textarea id="np-vapid-private" readonly style="width:100%;min-height:58px;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:8px;font-size:10px;resize:vertical"></textarea>
+   <label style="display:block;font-size:10px;color:var(--t3);margin:7px 0 4px">VAPID_SUBJECT</label><input id="np-vapid-subject" readonly style="width:100%;background:var(--s);color:var(--t);border:1px solid var(--b);border-radius:8px;padding:8px;font-size:10px">
+   <p style="font-size:10px;color:var(--warn);line-height:1.4;margin:8px 0 0">En Supabase → Edge Functions → Secrets, guarda estos tres valores. No vuelvas a generar claves después de registrar dispositivos, salvo que quieras reemplazarlas.</p>
+  </div>
+ </div>
+ <div style="padding:11px;border:1px solid var(--b);border-radius:12px;background:var(--s2);margin:0 0 10px">
   <div style="font-size:12px;font-weight:700;color:var(--t);margin-bottom:4px">Notificaciones en este dispositivo</div>
   <p id="np-push-status" style="font-size:11px;color:var(--t3);line-height:1.45;margin:0 0 8px">Activa las notificaciones para recibir alertas administrativas aunque NeuroPlay no esté abierto.</p>
   <div style="display:flex;gap:7px;flex-wrap:wrap">
