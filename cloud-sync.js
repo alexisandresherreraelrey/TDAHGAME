@@ -5,13 +5,14 @@
  const configured=!!(config.url&&config.anonKey&&!config.url.includes('TU-PROYECTO')&&!config.anonKey.includes('TU-ANON'));
  let client=null,user=null,busy=false,adminAllowed=false;
  function setMetric(id,value){const el=$(id);if(el)el.textContent=Number(value||0).toLocaleString('es-CL');}
+ function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
  function renderAdmin(data){
   setMetric('np-m-users',data.registered_users);setMetric('np-m-confirmed',data.confirmed_users);
   setMetric('np-m-dau',data.active_today);setMetric('np-m-wau',data.active_7d);setMetric('np-m-mau',data.active_30d);
   setMetric('np-m-sessions',data.sessions_today);setMetric('np-m-started',data.games_started_7d);setMetric('np-m-completed',data.games_completed_7d);
   setMetric('np-m-signups',data.signups_30d);setMetric('np-m-logins',data.logins_7d);setMetric('np-m-onboarding',data.onboarding_completed_30d);
   setMetric('np-m-first-game',data.first_game_users_30d);setMetric('np-m-second-session',data.second_session_users_30d);
-  const alerts=$('np-admin-alerts');if(alerts){const rows=data.product_alerts||[];alerts.innerHTML=rows.length?rows.map(x=>'<div style="padding:10px 11px;border-radius:10px;border:1px solid '+(x.level==='warning'?'var(--no)':'var(--b)')+';background:var(--s2)"><div style="font-size:12px;font-weight:700;color:var(--t)">'+String(x.title||'Alerta')+'</div><div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.45">'+String(x.detail||'')+'</div></div>').join(''):'<div style="padding:10px 11px;border-radius:10px;background:var(--s2);font-size:12px;color:var(--t3)">Sin alertas activas. Seguiremos vigilando conversión, retención y actividad.</div>';}
+  const alerts=$('np-admin-alerts');if(alerts){const rows=data.alert_inbox||[];const unread=rows.filter(x=>x.is_active&&!x.read_at).length;const badge=$('np-admin-alert-unread');if(badge)badge.textContent=unread?unread+' nuevas':'Sin nuevas';alerts.innerHTML=rows.length?rows.map(x=>'<div style="padding:10px 11px;border-radius:10px;border:1px solid '+(x.is_active?(x.level==='warning'||x.level==='critical'?'var(--no)':'var(--a)'):'var(--b)')+';background:var(--s2);opacity:'+(x.is_active?'1':'.65')+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="font-size:12px;font-weight:700;color:var(--t)">'+escapeHTML(x.title||'Alerta')+'</div><span style="font-size:9px;color:var(--t3);white-space:nowrap">'+(x.is_active?(x.read_at?'ACTIVA':'NUEVA'):'RESUELTA')+'</span></div><div style="font-size:11px;color:var(--t3);margin-top:4px;line-height:1.45">'+escapeHTML(x.detail||'')+'</div><div style="font-size:9px;color:var(--t4);margin-top:5px">Detectada: '+new Date(x.first_seen_at).toLocaleString('es-CL')+'</div></div>').join(''):'<div style="padding:10px 11px;border-radius:10px;background:var(--s2);font-size:12px;color:var(--t3)">Sin notificaciones registradas. El sistema guardará aquí las alertas nuevas y su resolución.</div>';}
   const funnel=$('np-admin-funnel');if(funnel){const rows=data.activation_funnel_30d||[];funnel.innerHTML=rows.length?rows.map((x,i)=>'<div style="padding:9px 10px;background:var(--s2);border-radius:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><strong>'+(i+1)+'. '+String(x.stage||'Etapa')+'</strong><span><strong>'+Number(x.users||0)+'</strong> usuarios · '+Number(x.conversion_pct||0)+'%</span></div><div style="height:6px;margin-top:7px;background:var(--b);border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Math.max(0,Math.min(100,Number(x.conversion_pct||0)))+'%;background:var(--a);border-radius:8px"></div></div></div>').join(''):'<p style="font-size:12px;color:var(--t3)">Todavía no hay usuarios registrados en los últimos 30 días.</p>';}
   const updated=$('np-admin-updated');if(updated)updated.textContent='Actualizado: '+new Date(data.generated_at).toLocaleString('es-CL');
   const daily=$('np-admin-daily');if(daily){const rows=data.daily_active_14d||[];const max=Math.max(1,...rows.map(x=>Number(x.users||0)));daily.innerHTML=rows.map(x=>{const height=Math.max(4,Math.round(Number(x.users||0)/max*74));const day=new Date(x.day+'T12:00:00').toLocaleDateString('es-CL',{weekday:'short'});return '<div style="min-width:0;text-align:center"><div style="height:82px;display:flex;align-items:flex-end;justify-content:center"><div title="'+x.users+' usuarios" style="width:100%;max-width:24px;height:'+height+'px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--a),var(--a2))"></div></div><div style="font-size:9px;color:var(--t3);overflow:hidden">'+day+'</div><div style="font-size:10px;color:var(--t);font-weight:700">'+Number(x.users||0)+'</div></div>';}).join('');}
@@ -36,9 +37,9 @@
   const {data, error:rpcError}=await client.rpc('np_admin_analytics');
   if(rpcError){if(error)error.textContent='Error al consultar el panel: '+rpcError.message;return;}
   adminAllowed=true;
-  const {data:alertsData,error:alertsError}=await client.rpc('np_admin_product_alerts');
-  renderAdmin({...((data)||{}),product_alerts:alertsError?[]:(alertsData||[])});
-  if(alertsError&&error)error.textContent='Métricas cargadas; no se pudieron consultar las alertas: '+alertsError.message;
+  const {data:inboxData,error:inboxError}=await client.rpc('np_admin_refresh_alert_inbox');
+  renderAdmin({...((data)||{}),alert_inbox:inboxError?[]:(inboxData||[])});
+  if(inboxError&&error)error.textContent='Métricas cargadas; no se pudo actualizar la bandeja: '+inboxError.message;
   else if(error)error.textContent='';
  }
  window.npOpenAdmin=()=>{
@@ -50,6 +51,8 @@
  };
  window.npCloseAdmin=()=>{const p=$('np-admin-panel');if(p)p.style.display='none';};
  window.npLoadAdmin=loadAdmin;
+ window.npMarkAdminAlertsRead=async()=>{if(!client||!user)return;const {error}=await client.rpc('np_admin_mark_alerts_read');if(error){const el=$('np-admin-error');if(el)el.textContent='No se pudieron marcar las alertas: '+error.message;return;}await loadAdmin();};
+
  const analyticsSessionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'np-'+Date.now()+'-'+Math.random().toString(36).slice(2);
   async function trackEvent(eventName,gameKey=null,metadata={}){
   if(!client||!user)return;
