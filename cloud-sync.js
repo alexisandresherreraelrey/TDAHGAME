@@ -6,7 +6,40 @@
  let client=null,user=null,busy=false,adminAllowed=false;
  function setMetric(id,value){const el=$(id);if(el)el.textContent=Number(value||0).toLocaleString('es-CL');}
  function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
- function renderAdmin(data){
+
+ function pushStatus(message,isError=false){const el=$('np-push-status');if(el){el.textContent=message;el.style.color=isError?'var(--no)':'var(--t3)';}}
+ function urlBase64ToUint8Array(base64String){
+  const padding='='.repeat((4-base64String.length%4)%4);
+  const raw=atob((base64String+padding).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)));
+ }
+ async function pushInvoke(action,extra={}){
+  if(!client||!user)throw new Error('Inicia sesión como administrador.');
+  const {data,error}=await client.functions.invoke('np-admin-push',{body:{action,...extra}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error+(data.detail?': '+data.detail:''));
+  return data;
+ }
+ window.npEnableAdminPush=async()=>{
+  try{
+   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('Este navegador no admite notificaciones push.');
+   if(Notification.permission==='denied')throw new Error('Las notificaciones están bloqueadas en los permisos del navegador. Habilítalas desde la configuración del sitio.');
+   pushStatus('Solicitando permiso y preparando el dispositivo…');
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted')throw new Error('No se concedió permiso para enviar notificaciones.');
+   const {publicKey}=await pushInvoke('public-key');
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(publicKey)});
+   await pushInvoke('subscribe',{subscription:subscription.toJSON()});
+   pushStatus('Notificaciones activadas en este dispositivo. Envía una prueba para comprobar la recepción.');
+  }catch(error){pushStatus(error.message||'No se pudieron activar las notificaciones.',true);}
+ };
+ window.npTestAdminPush=async()=>{
+  try{pushStatus('Enviando notificación de prueba…');const result=await pushInvoke('send-test');pushStatus('Prueba enviada: '+result.sent+' de '+result.total+' dispositivos.');}
+  catch(error){pushStatus(error.message||'No se pudo enviar la prueba.',true);}
+ };
+\n function renderAdmin(data){
   setMetric('np-m-users',data.registered_users);setMetric('np-m-confirmed',data.confirmed_users);
   setMetric('np-m-dau',data.active_today);setMetric('np-m-wau',data.active_7d);setMetric('np-m-mau',data.active_30d);
   setMetric('np-m-sessions',data.sessions_today);setMetric('np-m-started',data.games_started_7d);setMetric('np-m-completed',data.games_completed_7d);
@@ -39,6 +72,7 @@
   adminAllowed=true;
   const {data:inboxData,error:inboxError}=await client.rpc('np_admin_refresh_alert_inbox');
   renderAdmin({...((data)||{}),alert_inbox:inboxError?[]:(inboxData||[])});
+  if(!inboxError)client.functions.invoke('np-admin-push',{body:{action:'send-alerts'}}).then(({error:pushError})=>{if(pushError)console.info('NeuroPlay push:',pushError.message);}).catch(()=>{});
   if(inboxError&&error)error.textContent='Métricas cargadas; no se pudo actualizar la bandeja: '+inboxError.message;
   else if(error)error.textContent='';
  }
