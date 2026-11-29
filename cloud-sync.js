@@ -28,13 +28,22 @@
   renderAdmin(data||{});
  }
  async function loadAdmin(){
-  if(!adminAllowed||!client||!user)return;
-  const error=$('np-admin-error');if(error)error.textContent='Cargando métricas…';
+  const error=$('np-admin-error');
+  if(!client||!user){if(error)error.textContent='La sesión no está disponible. Vuelve a iniciar sesión.';return;}
+  if(error)error.textContent='Cargando métricas…';
   const {data, error:rpcError}=await client.rpc('np_admin_analytics');
-  if(rpcError){if(error)error.textContent='No se pudieron cargar las métricas: '+rpcError.message;return;}
-  renderAdmin(data||{});if(error)error.textContent='';
+  if(rpcError){if(error)error.textContent='Error al consultar el panel: '+rpcError.message;return;}
+  adminAllowed=true;
+  renderAdmin(data||{});
+  if(error)error.textContent='';
  }
- window.npOpenAdmin=()=>{if(!adminAllowed)return;const p=$('np-admin-panel');if(p)p.style.display='block';loadAdmin();};
+ window.npOpenAdmin=()=>{
+  const p=$('np-admin-panel');
+  if(!p)return;
+  p.style.display='block';
+  p.scrollIntoView({behavior:'smooth',block:'start'});
+  loadAdmin();
+ };
  window.npCloseAdmin=()=>{const p=$('np-admin-panel');if(p)p.style.display='none';};
  window.npLoadAdmin=loadAdmin;
  const analyticsSessionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'np-'+Date.now()+'-'+Math.random().toString(36).slice(2);
