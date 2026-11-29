@@ -530,6 +530,14 @@ button:disabled { opacity:.55; cursor:not-allowed; }
  </div>
  <p class="section-title" style="margin:18px 0 8px">Alertas de producto</p>
  <p style="font-size:11px;color:var(--t3);margin:0 0 8px">Señales automáticas para detectar fricción y cambios relevantes. Se exige una muestra mínima para evitar falsas alarmas.</p>
+ <div style="padding:11px;border:1px solid var(--b);border-radius:12px;background:var(--s2);margin:0 0 10px">
+  <div style="font-size:12px;font-weight:700;color:var(--t);margin-bottom:4px">Notificaciones en este dispositivo</div>
+  <p id="np-push-status" style="font-size:11px;color:var(--t3);line-height:1.45;margin:0 0 8px">Activa las notificaciones para recibir alertas administrativas aunque NeuroPlay no esté abierto.</p>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+   <button class="zen-choice" onclick="npEnableAdminPush()" style="font-size:10px;padding:8px 10px">Activar notificaciones</button>
+   <button class="zen-choice" onclick="npTestAdminPush()" style="font-size:10px;padding:8px 10px">Enviar prueba</button>
+  </div>
+ </div>
  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px"><span id="np-admin-alert-unread" style="font-size:10px;color:var(--t3)">Consultando notificaciones…</span><button class="zen-choice" onclick="npMarkAdminAlertsRead()" style="font-size:10px;padding:7px 9px">Marcar activas como leídas</button></div>
  <div id="np-admin-alerts" style="display:grid;gap:8px"><p style="font-size:12px;color:var(--t3)">Cargando alertas…</p></div>
  <p class="section-title" style="margin:18px 0 8px">Embudo real de activación · usuarios registrados últimos 30 días</p>
