@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NeuroPlay</string>
+    <string name="title_activity_main">NeuroPlay</string>
+    <string name="package_name">io.github.alexisandresherreraelrey.neuroplay</string>
+    <string name="custom_url_scheme">io.github.alexisandresherreraelrey.neuroplay</string>
+</resources>

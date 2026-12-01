@@ -106,6 +106,27 @@
  window.npTrackEvent=trackEvent;
  const $=id=>document.getElementById(id);
  function status(message,error=false){const el=$('np-account-status');if(el){el.textContent=message;el.style.color=error?'var(--no)':'var(--t3)';}}
+ async function consumeNativeAuthRedirect(url){
+  if(!client||!url)return;
+  try{
+   const callback=new URL(url);
+   const hash=new URLSearchParams(callback.hash.replace(/^#/,''));
+   const accessToken=hash.get('access_token'),refreshToken=hash.get('refresh_token');
+   const code=callback.searchParams.get('code');
+   const authError=hash.get('error_description')||callback.searchParams.get('error_description');
+   if(authError)throw new Error(authError);
+   if(accessToken&&refreshToken){
+    const {error}=await client.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+    if(error)throw error;
+   }else if(code){
+    const {error}=await client.auth.exchangeCodeForSession(code);
+    if(error)throw error;
+   }else return;
+   window.__NP_NATIVE_AUTH_URL=undefined;
+   status('Cuenta confirmada. Sincronizando progreso…');
+  }catch(error){status('No se pudo completar la confirmación: '+(error.message||'inténtalo nuevamente'),true);}
+ }
+ window.addEventListener('np:native-auth-url',event=>{void consumeNativeAuthRedirect(event.detail?.url);});
  function render(){
   const email=$('np-account-email-label'),auth=$('np-account-auth'),signed=$('np-account-signed'),sync=$('np-sync-button'),out=$('np-logout-button'),remove=$('np-delete-account-button');
   if(email)email.textContent=user?user.email:'Sin sesión iniciada';
@@ -118,6 +139,7 @@
   if(!configured){render();status('Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.');return;}
   if(!window.supabase?.createClient){status('No se pudo cargar el servicio de cuentas.',true);return;}
   client=window.supabase.createClient(config.url,config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  await consumeNativeAuthRedirect(window.__NP_NATIVE_AUTH_URL);
   const {data,error}=await client.auth.getSession();if(error)status(error.message,true);
   user=data.session?.user||null;render();
   status(user?'Cuenta conectada. Revisando respaldo…':'Conecta una cuenta para sincronizar tu progreso entre dispositivos.');
@@ -130,7 +152,7 @@
   if(!email||!password)return status('Ingresa correo y contraseña.',true);
   if(password.length<8)return status('La contraseña debe tener al menos 8 caracteres.',true);
   busy=true;render();status('Creando cuenta…');
-  const emailRedirectTo=window.location.origin+window.location.pathname;
+  const emailRedirectTo=typeof window.npGetAuthRedirectUrl==='function'?window.npGetAuthRedirectUrl():window.location.origin+window.location.pathname;
   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo}});busy=false;
   if(error){
    const message=String(error.message||'');
