@@ -356,8 +356,13 @@ button:disabled { opacity:.55; cursor:not-allowed; }
  </div>
  <div id="np-account-signed" style="display:none">
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="np-sync-button" class="btn-start" style="margin:0;flex:1" onclick="npSyncProgress()">Guardar en la nube</button><button class="zen-choice" type="button" onclick="npDownloadProgress()">Restaurar respaldo</button><button id="np-logout-button" class="zen-choice" type="button" onclick="npAccountLogout()">Cerrar sesión</button></div>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--b)">
+   <p style="font-size:11px;color:var(--t3);line-height:1.5;margin:0 0 8px">Puedes eliminar tu cuenta y los datos asociados desde este dispositivo. Esta acción no se puede deshacer.</p>
+   <button id="np-delete-account-button" class="zen-choice" type="button" onclick="npDeleteAccount()" style="color:var(--no);border-color:var(--no)">Eliminar cuenta y datos</button>
+  </div>
  </div>
  <p id="np-account-status" aria-live="polite" style="font-size:11px;color:var(--t3);line-height:1.5;margin:10px 0 0">Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.</p>
+ <p style="font-size:11px;color:var(--t4);line-height:1.5;margin:10px 0 0"><a href="./privacy.html" style="color:var(--a)">Privacidad y datos</a> · <a href="./delete-account.html" style="color:var(--a)">Eliminar cuenta desde la web</a></p>
 </div>
 
   <p style="font-size:11px;color:var(--t4);text-align:center;line-height:1.5;margin-top:8px">Inicia sesión o crea tu cuenta para continuar.</p>
