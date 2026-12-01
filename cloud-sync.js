@@ -49,7 +49,8 @@
   try{pushStatus('Enviando notificación de prueba…');const result=await pushInvoke('send-test');pushStatus('Prueba enviada: '+result.sent+' de '+result.total+' dispositivos.');}
   catch(error){pushStatus(error.message||'No se pudo enviar la prueba.',true);}
  };
-\n function renderAdmin(data){
+
+ function renderAdmin(data){
   setMetric('np-m-users',data.registered_users);setMetric('np-m-confirmed',data.confirmed_users);
   setMetric('np-m-dau',data.active_today);setMetric('np-m-wau',data.active_7d);setMetric('np-m-mau',data.active_30d);
   setMetric('np-m-sessions',data.sessions_today);setMetric('np-m-started',data.games_started_7d);setMetric('np-m-completed',data.games_completed_7d);
@@ -106,10 +107,10 @@
  const $=id=>document.getElementById(id);
  function status(message,error=false){const el=$('np-account-status');if(el){el.textContent=message;el.style.color=error?'var(--no)':'var(--t3)';}}
  function render(){
-  const email=$('np-account-email-label'),auth=$('np-account-auth'),signed=$('np-account-signed'),sync=$('np-sync-button'),out=$('np-logout-button');
+  const email=$('np-account-email-label'),auth=$('np-account-auth'),signed=$('np-account-signed'),sync=$('np-sync-button'),out=$('np-logout-button'),remove=$('np-delete-account-button');
   if(email)email.textContent=user?user.email:'Sin sesión iniciada';
   if(auth)auth.style.display=user?'none':'block';if(signed)signed.style.display=user?'block':'none';
-  if(sync)sync.disabled=!user||busy;if(out)out.disabled=!user||busy;
+  if(sync)sync.disabled=!user||busy;if(out)out.disabled=!user||busy;if(remove)remove.disabled=!user||busy;
   if(typeof window.npSetAccountGate==='function')window.npSetAccountGate(!!user);
   // Keep the latest operation/status message; rendering controls must not overwrite it.
  }
@@ -158,6 +159,24 @@
   if(error)status(error.message,true);else{user=null;}
   render();if(!error)status('Sesión cerrada. Tu copia local permanece en este dispositivo.');
  }
+ async function deleteAccount(){
+  if(!client||!user)return status('Inicia sesión para eliminar tu cuenta.',true);
+  const confirmed=window.confirm('Eliminarás tu cuenta de NeuroPlay, el respaldo en la nube y los datos asociados. Esta acción no se puede deshacer. ¿Deseas continuar?');
+  if(!confirmed)return;
+  busy=true;render();status('Eliminando cuenta y datos…');
+  try{
+   const {data,error}=await client.functions.invoke('np-account-delete',{body:{confirm:true}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   await client.auth.signOut({scope:'local'});
+   Object.keys(localStorage).filter(key=>key.startsWith('np_')).forEach(key=>localStorage.removeItem(key));
+   user=null;
+   status('Tu cuenta y los datos asociados fueron eliminados.');
+   window.setTimeout(()=>window.location.replace('./'),900);
+  }catch(error){
+   status('No se pudo eliminar la cuenta: '+(error.message||'inténtalo nuevamente'),true);
+  }finally{busy=false;render();}
+ }
  function snapshot(){
   const keys=['np_xp','np_coins','np_level','np_streak','np_sessions','np_best','np_quests','np_skins','np_themes','np_skin','np_theme','np_glvls','np_skills','np_history','np_last_active','np_preferences','np_inky_color','np_inky_expression','np_inky_accessory','np_inky_style','np_inky_name','np_achievement_claims','np_tutorial_seen_focus','np_tutorial_seen_memory','np_tutorial_seen_impulse','np_tutorial_seen_puzzle','np_tutorial_seen_sound','np_tutorial_seen_reaction','np_tutorial_seen_word','np_tutorial_seen_color'];
   const result={};keys.forEach(k=>{const raw=localStorage.getItem(k);if(raw!==null){try{result[k]=JSON.parse(raw);}catch(_){result[k]=raw;}}});
@@ -195,7 +214,7 @@
   finally{busy=false;render();}
  }
  function hasLocalProgress(){return Number(localStorage.getItem('np_sessions')||0)>0||!!localStorage.getItem('np_history');}
- window.npAccountRegister=register;window.npAccountLogin=login;window.npAccountLogout=logout;
+ window.npAccountRegister=register;window.npAccountLogin=login;window.npAccountLogout=logout;window.npDeleteAccount=deleteAccount;
  window.npSyncProgress=()=>sync('upload');window.npDownloadProgress=()=>sync('download');
  document.addEventListener('DOMContentLoaded',init);
 })();
