@@ -49,7 +49,8 @@
   try{pushStatus('Enviando notificación de prueba…');const result=await pushInvoke('send-test');pushStatus('Prueba enviada: '+result.sent+' de '+result.total+' dispositivos.');}
   catch(error){pushStatus(error.message||'No se pudo enviar la prueba.',true);}
  };
-\n function renderAdmin(data){
+
+ function renderAdmin(data){
   setMetric('np-m-users',data.registered_users);setMetric('np-m-confirmed',data.confirmed_users);
   setMetric('np-m-dau',data.active_today);setMetric('np-m-wau',data.active_7d);setMetric('np-m-mau',data.active_30d);
   setMetric('np-m-sessions',data.sessions_today);setMetric('np-m-started',data.games_started_7d);setMetric('np-m-completed',data.games_completed_7d);
@@ -105,11 +106,32 @@
  window.npTrackEvent=trackEvent;
  const $=id=>document.getElementById(id);
  function status(message,error=false){const el=$('np-account-status');if(el){el.textContent=message;el.style.color=error?'var(--no)':'var(--t3)';}}
+ async function consumeNativeAuthRedirect(url){
+  if(!client||!url)return;
+  try{
+   const callback=new URL(url);
+   const hash=new URLSearchParams(callback.hash.replace(/^#/,''));
+   const accessToken=hash.get('access_token'),refreshToken=hash.get('refresh_token');
+   const code=callback.searchParams.get('code');
+   const authError=hash.get('error_description')||callback.searchParams.get('error_description');
+   if(authError)throw new Error(authError);
+   if(accessToken&&refreshToken){
+    const {error}=await client.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+    if(error)throw error;
+   }else if(code){
+    const {error}=await client.auth.exchangeCodeForSession(code);
+    if(error)throw error;
+   }else return;
+   window.__NP_NATIVE_AUTH_URL=undefined;
+   status('Cuenta confirmada. Sincronizando progreso…');
+  }catch(error){status('No se pudo completar la confirmación: '+(error.message||'inténtalo nuevamente'),true);}
+ }
+ window.addEventListener('np:native-auth-url',event=>{void consumeNativeAuthRedirect(event.detail?.url);});
  function render(){
-  const email=$('np-account-email-label'),auth=$('np-account-auth'),signed=$('np-account-signed'),sync=$('np-sync-button'),out=$('np-logout-button');
+  const email=$('np-account-email-label'),auth=$('np-account-auth'),signed=$('np-account-signed'),sync=$('np-sync-button'),out=$('np-logout-button'),remove=$('np-delete-account-button');
   if(email)email.textContent=user?user.email:'Sin sesión iniciada';
   if(auth)auth.style.display=user?'none':'block';if(signed)signed.style.display=user?'block':'none';
-  if(sync)sync.disabled=!user||busy;if(out)out.disabled=!user||busy;
+  if(sync)sync.disabled=!user||busy;if(out)out.disabled=!user||busy;if(remove)remove.disabled=!user||busy;
   if(typeof window.npSetAccountGate==='function')window.npSetAccountGate(!!user);
   // Keep the latest operation/status message; rendering controls must not overwrite it.
  }
@@ -117,6 +139,7 @@
   if(!configured){render();status('Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.');return;}
   if(!window.supabase?.createClient){status('No se pudo cargar el servicio de cuentas.',true);return;}
   client=window.supabase.createClient(config.url,config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  await consumeNativeAuthRedirect(window.__NP_NATIVE_AUTH_URL);
   const {data,error}=await client.auth.getSession();if(error)status(error.message,true);
   user=data.session?.user||null;render();
   status(user?'Cuenta conectada. Revisando respaldo…':'Conecta una cuenta para sincronizar tu progreso entre dispositivos.');
@@ -129,7 +152,7 @@
   if(!email||!password)return status('Ingresa correo y contraseña.',true);
   if(password.length<8)return status('La contraseña debe tener al menos 8 caracteres.',true);
   busy=true;render();status('Creando cuenta…');
-  const emailRedirectTo=window.location.origin+window.location.pathname;
+  const emailRedirectTo=typeof window.npGetAuthRedirectUrl==='function'?window.npGetAuthRedirectUrl():window.location.origin+window.location.pathname;
   const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo}});busy=false;
   if(error){
    const message=String(error.message||'');
@@ -157,6 +180,24 @@
   const {error}=await client.auth.signOut();busy=false;
   if(error)status(error.message,true);else{user=null;}
   render();if(!error)status('Sesión cerrada. Tu copia local permanece en este dispositivo.');
+ }
+ async function deleteAccount(){
+  if(!client||!user)return status('Inicia sesión para eliminar tu cuenta.',true);
+  const confirmed=window.confirm('Eliminarás tu cuenta de NeuroPlay, el respaldo en la nube y los datos asociados. Esta acción no se puede deshacer. ¿Deseas continuar?');
+  if(!confirmed)return;
+  busy=true;render();status('Eliminando cuenta y datos…');
+  try{
+   const {data,error}=await client.functions.invoke('np-account-delete',{body:{confirm:true}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   await client.auth.signOut({scope:'local'});
+   Object.keys(localStorage).filter(key=>key.startsWith('np_')).forEach(key=>localStorage.removeItem(key));
+   user=null;
+   status('Tu cuenta y los datos asociados fueron eliminados.');
+   window.setTimeout(()=>window.location.replace('./'),900);
+  }catch(error){
+   status('No se pudo eliminar la cuenta: '+(error.message||'inténtalo nuevamente'),true);
+  }finally{busy=false;render();}
  }
  function snapshot(){
   const keys=['np_xp','np_coins','np_level','np_streak','np_sessions','np_best','np_quests','np_skins','np_themes','np_skin','np_theme','np_glvls','np_skills','np_history','np_last_active','np_preferences','np_inky_color','np_inky_expression','np_inky_accessory','np_inky_style','np_inky_name','np_achievement_claims','np_tutorial_seen_focus','np_tutorial_seen_memory','np_tutorial_seen_impulse','np_tutorial_seen_puzzle','np_tutorial_seen_sound','np_tutorial_seen_reaction','np_tutorial_seen_word','np_tutorial_seen_color'];
@@ -195,7 +236,7 @@
   finally{busy=false;render();}
  }
  function hasLocalProgress(){return Number(localStorage.getItem('np_sessions')||0)>0||!!localStorage.getItem('np_history');}
- window.npAccountRegister=register;window.npAccountLogin=login;window.npAccountLogout=logout;
+ window.npAccountRegister=register;window.npAccountLogin=login;window.npAccountLogout=logout;window.npDeleteAccount=deleteAccount;
  window.npSyncProgress=()=>sync('upload');window.npDownloadProgress=()=>sync('download');
  document.addEventListener('DOMContentLoaded',init);
 })();

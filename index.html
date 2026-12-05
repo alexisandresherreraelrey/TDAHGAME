@@ -227,19 +227,15 @@ body{font-family:'Inter',sans-serif;background:var(--s);color:var(--t);overflow:
 .tutorial-overlay.active{display:flex}.tutorial-overlay h3{font-size:22px;font-weight:800;margin-bottom:12px}
 .tutorial-overlay p{font-size:15px;color:var(--t2);line-height:1.6;margin-bottom:24px}
 .tutorial-overlay .tut-demo{font-size:48px;margin-bottom:16px;animation:fl 2s infinite}
-.onboarding-overlay{display:none;position:absolute;inset:0;background:var(--s);z-index:500;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
-.onboarding-overlay.active{display:flex}
-.onb-logo{font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;margin-bottom:8px}
-.onb-logo span:first-child{color:var(--a)}.onb-logo span:last-child{color:var(--a3)}
-.onb-sub{font-size:15px;color:var(--t3);margin-bottom:40px;font-weight:500}
-.onb-slide{display:none;animation:fu .5s ease}.onb-slide.active{display:block}
-.onb-icon{font-size:80px;margin-bottom:24px;filter:drop-shadow(0 8px 20px rgba(139,92,246,.2));animation:fl 3s infinite}
-.onb-title{font-size:24px;font-weight:800;margin-bottom:12px}.onb-desc{font-size:15px;color:var(--t2);line-height:1.6;margin-bottom:32px}
-.onb-dots{display:flex;gap:8px;margin-bottom:32px}.onb-dot{width:8px;height:8px;border-radius:50%;background:var(--s4);transition:all .3s}
-.onb-dot.active{width:24px;border-radius:4px;background:var(--a)}
-.onb-btn{background:linear-gradient(135deg,var(--a),var(--a2));color:var(--t);border:none;padding:16px 48px;border-radius:20px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;max-width:280px;box-shadow:0 4px 20px rgba(139,92,246,.3);transition:all .25s}
-.onb-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(139,92,246,.4)}
-.onb-btn:active{transform:scale(.97)}.onb-skip{margin-top:16px;font-size:13px;color:var(--t4);background:none;border:none;cursor:pointer;font-family:inherit}
+.onboarding-overlay{display:none;position:absolute;inset:0;background:radial-gradient(circle at 90% 4%,rgba(236,72,153,.16),transparent 31%),radial-gradient(circle at 4% 88%,rgba(16,185,129,.13),transparent 35%),var(--s);z-index:500;overflow-y:auto;padding:max(22px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));text-align:left}
+.onboarding-overlay.active{display:flex}.onb-shell{width:100%;max-width:382px;min-height:100%;margin:auto;display:flex;flex-direction:column}
+.onb-top{display:flex;align-items:center;justify-content:space-between;gap:16px}.onb-logo{font-family:'Space Grotesk',sans-serif;font-size:25px;font-weight:700;letter-spacing:-1px}.onb-logo span:first-child{color:var(--a)}.onb-logo span:last-child{color:var(--a3)}
+.onb-step-count{font-size:11px;color:var(--t4);font-weight:800;letter-spacing:.8px}.onb-stage{flex:1;display:flex;align-items:center;min-height:455px}.onb-slide{display:none;width:100%;animation:fu .45s cubic-bezier(.16,1,.3,1)}.onb-slide.active{display:block}
+.onb-kicker{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;padding:7px 10px;border:1px solid rgba(167,139,250,.28);border-radius:999px;background:rgba(139,92,246,.11);font-size:10px;font-weight:800;letter-spacing:1px;color:#C4B5FD}.onb-icon{width:90px;height:90px;display:flex;align-items:center;justify-content:center;margin:0 0 23px;border-radius:30px;background:linear-gradient(145deg,rgba(139,92,246,.3),rgba(236,72,153,.14));border:1px solid rgba(196,181,253,.22);font-size:47px;filter:drop-shadow(0 12px 26px rgba(139,92,246,.22));animation:fl 3s ease-in-out infinite}
+.onb-title{font-size:clamp(28px,8vw,36px);line-height:1.08;letter-spacing:-1.25px;font-weight:850;margin:0 0 14px}.onb-desc{font-size:15px;color:var(--t2);line-height:1.65;margin:0 0 21px}.onb-highlight{color:#D8B4FE;font-weight:700}.onb-feature-list{display:grid;gap:9px;margin-top:8px}.onb-feature{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid rgba(180,190,255,.12);border-radius:16px;background:rgba(255,255,255,.035)}.onb-feature b{display:block;font-size:13px;margin-bottom:2px}.onb-feature span{font-size:12px;color:var(--t3);line-height:1.42}.onb-feature-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:10px;background:rgba(139,92,246,.18);font-size:15px}
+.onb-mission-card{padding:16px;border:1px solid rgba(16,185,129,.22);border-radius:19px;background:linear-gradient(140deg,rgba(16,185,129,.1),rgba(139,92,246,.07));font-size:13px;color:#D1FAE5;line-height:1.5}.onb-mission-card strong{color:#6EE7B7}.onb-choice-label{display:block;margin:17px 0 7px;color:var(--t3);font-size:12px;font-weight:700}.onb-input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--b);background:rgba(19,19,31,.94);color:var(--t);font:inherit}.onb-input:focus{outline:2px solid rgba(139,92,246,.7);outline-offset:2px}
+.onb-footer{padding-top:10px}.onb-dots{display:flex;gap:7px;margin:0 0 17px}.onb-dot{width:7px;height:7px;border:0;border-radius:50%;background:var(--s4);transition:all .3s}.onb-dot.active{width:26px;border-radius:4px;background:linear-gradient(90deg,var(--a),var(--a2))}.onb-actions{display:grid;grid-template-columns:auto 1fr;gap:10px}.onb-back{border:1px solid var(--b);border-radius:17px;background:var(--s2);color:var(--t2);padding:0 17px;font:inherit;font-weight:700;cursor:pointer}.onb-back[hidden]{display:none}.onb-btn{background:linear-gradient(135deg,var(--a),var(--a2));color:var(--t);border:none;padding:16px 20px;border-radius:17px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 8px 25px rgba(139,92,246,.3);transition:all .25s}.onb-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(139,92,246,.42)}.onb-btn:active{transform:scale(.98)}.onb-skip{display:block;width:100%;margin-top:13px;font-size:12px;color:var(--t4);background:none;border:none;cursor:pointer;font-family:inherit}.onb-skip[hidden]{display:none}
+@media(max-height:700px){.onb-stage{min-height:360px}.onb-icon{width:70px;height:70px;margin-bottom:15px;font-size:37px}.onb-title{font-size:27px}.onb-desc{font-size:13px;margin-bottom:14px}.onb-feature{padding:9px}.onb-feature-list{gap:6px}}
 .word-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:280px;margin:0 auto}
 .word-cell{width:48px;height:48px;border-radius:10px;background:var(--s3);border:2px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--t);cursor:pointer;transition:all .15s;user-select:none}
 .word-cell:active{transform:scale(.92)}.word-cell.found{background:var(--a3);border-color:var(--a3);color:var(--s)}
@@ -315,29 +311,37 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <div class="toast" id="toast"></div>
 <div class="confetti-container" id="confetti"></div>
 
-<div class="onboarding-overlay active" id="onboarding">
-<div class="onb-slide active" id="onb-1">
-<div class="onb-logo"><span>Neuro</span><span>Play</span></div>
-<p class="onb-sub">Entrena tu cerebro, un juego a la vez</p>
-<div class="onb-icon">🧠✨</div>
-<h2 class="onb-title">Bienvenido a tu gimnasio mental</h2>
-<p class="onb-desc">Desafíos breves para practicar atención, memoria, planificación y otras habilidades mediante juegos.</p>
-</div>
-<div class="onb-slide" id="onb-2">
-<div class="onb-icon">🎯</div>
-<h2 class="onb-title">Misiones diarias</h2>
-<p class="onb-desc">Completa desafíos a tu ritmo, registra tus partidas y desbloquea recompensas sin presión.</p>
-</div>
-<div class="onb-slide" id="onb-3">
-<div class="onb-icon">🏆</div>
-<h2 class="onb-title">Configura tu experiencia</h2>
-<p class="onb-desc">Puedes cambiar tus preferencias más adelante. Esto no es una evaluación ni un diagnóstico.</p>
-<input id="np-onb-alias" maxlength="20" placeholder="Tu nombre o alias (opcional)" style="width:100%;padding:13px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:var(--t);margin-bottom:10px;font:inherit">
-<select id="np-onb-time" style="width:100%;padding:13px;border-radius:12px;border:1px solid var(--b);background:var(--s2);color:var(--t);font:inherit"><option value="5">Tengo 5 minutos</option><option value="10" selected>Tengo 10 minutos</option><option value="15">Tengo 15 minutos</option></select>
-</div>
-<div class="onb-dots"><div class="onb-dot active" onclick="goOnb(1)"></div><div class="onb-dot" onclick="goOnb(2)"></div><div class="onb-dot" onclick="goOnb(3)"></div></div>
-<button class="onb-btn" id="onb-btn" onclick="nextOnb()">Siguiente</button>
-<button class="onb-skip" onclick="finishOnb()">Saltar tutorial</button>
+<div class="onboarding-overlay active" id="onboarding" aria-label="Bienvenida a NeuroPlay">
+ <div class="onb-shell">
+  <div class="onb-top"><div class="onb-logo"><span>Neuro</span><span>Play</span></div><span class="onb-step-count" id="onb-step-count">1 DE 4</span></div>
+  <div class="onb-stage">
+   <section class="onb-slide active" id="onb-1">
+    <p class="onb-kicker">✦ UN ESPACIO PARA TU MENTE</p><div class="onb-icon" aria-hidden="true">🧠</div>
+    <h1 class="onb-title">Tu mente tiene su propio ritmo.</h1>
+    <p class="onb-desc">NeuroPlay convierte pequeños momentos en juegos para practicar habilidades del día a día. <span class="onb-highlight">Aquí no hay presión por hacerlo perfecto.</span></p>
+    <div class="onb-mission-card"><strong>Nuestra misión:</strong> acompañarte a construir una rutina breve, amable y constante para entrenar tu atención y confianza.</div>
+   </section>
+   <section class="onb-slide" id="onb-2" aria-hidden="true">
+    <p class="onb-kicker">✦ ENTRENAR JUGANDO</p><div class="onb-icon" aria-hidden="true">🎮</div>
+    <h2 class="onb-title">Una misión corta puede hacer la diferencia.</h2>
+    <p class="onb-desc">Cada desafío dura pocos minutos y te permite explorar distintas habilidades a través del juego.</p>
+    <div class="onb-feature-list"><div class="onb-feature"><div class="onb-feature-icon">🎯</div><div><b>Atención y enfoque</b><span>Prácticas breves para mantener la mirada en una tarea.</span></div></div><div class="onb-feature"><div class="onb-feature-icon">🧩</div><div><b>Memoria y planificación</b><span>Retos para recordar, organizar y probar estrategias.</span></div></div><div class="onb-feature"><div class="onb-feature-icon">⚡</div><div><b>Ritmo y autocontrol</b><span>Juegos para pausar, responder y volver a intentarlo.</span></div></div></div>
+   </section>
+   <section class="onb-slide" id="onb-3" aria-hidden="true">
+    <p class="onb-kicker">✦ SIN COMPARACIONES</p><div class="onb-icon" aria-hidden="true">🌱</div>
+    <h2 class="onb-title">Avanzar a tu ritmo también es avanzar.</h2>
+    <p class="onb-desc">Tu rutina se adapta al tiempo que tengas y a las partidas que completes. Los resultados son una guía para jugar, <span class="onb-highlight">no una nota ni un diagnóstico.</span></p>
+    <div class="onb-feature-list"><div class="onb-feature"><div class="onb-feature-icon">⏱️</div><div><b>5, 10 o 15 minutos</b><span>Elige una duración realista para hoy.</span></div></div><div class="onb-feature"><div class="onb-feature-icon">🪴</div><div><b>Progreso visible</b><span>Observa tus partidas y celebra la constancia.</span></div></div></div>
+   </section>
+   <section class="onb-slide" id="onb-4" aria-hidden="true">
+    <p class="onb-kicker">✦ PREPAREMOS TU ESPACIO</p><div class="onb-icon" aria-hidden="true">✨</div>
+    <h2 class="onb-title">Empezamos cuando tú quieras.</h2><p class="onb-desc">Personaliza lo básico ahora; podrás cambiarlo después desde tu perfil.</p>
+    <label class="onb-choice-label" for="np-onb-alias">¿Cómo quieres que te llamemos?</label><input class="onb-input" id="np-onb-alias" maxlength="20" autocomplete="nickname" placeholder="Tu nombre o alias (opcional)">
+    <label class="onb-choice-label" for="np-onb-time">¿Cuánto tiempo tienes normalmente?</label><select class="onb-input" id="np-onb-time"><option value="5">Tengo 5 minutos</option><option value="10" selected>Tengo 10 minutos</option><option value="15">Tengo 15 minutos</option></select>
+   </section>
+  </div>
+  <div class="onb-footer"><div class="onb-dots" aria-label="Progreso de bienvenida"><button class="onb-dot active" aria-label="Paso 1" onclick="goOnb(1)"></button><button class="onb-dot" aria-label="Paso 2" onclick="goOnb(2)"></button><button class="onb-dot" aria-label="Paso 3" onclick="goOnb(3)"></button><button class="onb-dot" aria-label="Paso 4" onclick="goOnb(4)"></button></div><div class="onb-actions"><button class="onb-back" id="onb-back" type="button" onclick="previousOnb()" hidden>←</button><button class="onb-btn" id="onb-btn" type="button" onclick="nextOnb()">Continuar</button></div><button class="onb-skip" id="onb-skip" type="button" onclick="finishOnb()">Saltar por ahora</button></div>
+ </div>
 </div>
 
 <div class="screen active" id="scr-account" style="padding-top:28px">
@@ -356,8 +360,13 @@ button:disabled { opacity:.55; cursor:not-allowed; }
  </div>
  <div id="np-account-signed" style="display:none">
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="np-sync-button" class="btn-start" style="margin:0;flex:1" onclick="npSyncProgress()">Guardar en la nube</button><button class="zen-choice" type="button" onclick="npDownloadProgress()">Restaurar respaldo</button><button id="np-logout-button" class="zen-choice" type="button" onclick="npAccountLogout()">Cerrar sesión</button></div>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--b)">
+   <p style="font-size:11px;color:var(--t3);line-height:1.5;margin:0 0 8px">Puedes eliminar tu cuenta y los datos asociados desde este dispositivo. Esta acción no se puede deshacer.</p>
+   <button id="np-delete-account-button" class="zen-choice" type="button" onclick="npDeleteAccount()" style="color:var(--no);border-color:var(--no)">Eliminar cuenta y datos</button>
+  </div>
  </div>
  <p id="np-account-status" aria-live="polite" style="font-size:11px;color:var(--t3);line-height:1.5;margin:10px 0 0">Modo local activo. Configura Supabase para habilitar cuentas y respaldo en la nube.</p>
+ <p style="font-size:11px;color:var(--t4);line-height:1.5;margin:10px 0 0"><a href="./privacy.html" style="color:var(--a)">Privacidad y datos</a> · <a href="./delete-account.html" style="color:var(--a)">Eliminar cuenta desde la web</a></p>
 </div>
 
   <p style="font-size:11px;color:var(--t4);text-align:center;line-height:1.5;margin-top:8px">Inicia sesión o crea tu cuenta para continuar.</p>
@@ -587,6 +596,11 @@ button:disabled { opacity:.55; cursor:not-allowed; }
 <h3 id="player-name-label">Jugador</h3>
 <p>Perfil local · Nv. <span id="profile-lvl">1</span></p>
 </div>
+</div>
+<div class="buddy-card" style="cursor:default;margin-bottom:16px">
+ <p class="section-title" style="margin-bottom:6px">La misión de NeuroPlay</p>
+ <p style="font-size:12px;color:var(--t3);line-height:1.55;margin:0 0 12px">Juegos breves para practicar a tu ritmo, sin comparaciones ni diagnósticos. Puedes volver a ver la bienvenida cuando quieras.</p>
+ <button class="zen-choice" type="button" onclick="replayWelcome()">Ver bienvenida</button>
 </div>
 <div class="buddy-card" style="cursor:default;margin-bottom:20px">
  <div style="display:flex;align-items:center;gap:14px">
@@ -989,7 +1003,8 @@ const state = {
   inkyStyle: npStorage.getItem('np_inky_style') || 'classic',
   inkyName: npStorage.getItem('np_inky_name') || 'Inky',
   achievementClaims: npReadJSON('np_achievement_claims', []),
-  onboardingDone: npStorage.getItem('np_onb') === '1'
+  onboardingDone: npStorage.getItem('np_onb') === '1',
+  welcomeDone: npStorage.getItem('np_welcome_v2') === '1'
 };
 
 const XP_PER_LEVEL = 500;
@@ -1019,7 +1034,7 @@ const COLORS = [
 // ===================== INIT =====================
 function npBootApp() {
   const onboarding = document.getElementById('onboarding');
-  if (onboarding) onboarding.classList.remove('active');
+  if (onboarding) onboarding.classList.toggle('active', !state.welcomeDone);
   const nav = document.querySelector('.bottom-nav');
   if (nav) nav.style.display = 'none';
   updateUI();
@@ -1035,6 +1050,14 @@ window.npSetAccountGate = function(isAuthenticated) {
   window.npAccountIsAuthenticated = !!isAuthenticated;
   const account=document.getElementById('scr-account');
   const nav=document.querySelector('.bottom-nav');
+  const onboarding=document.getElementById('onboarding');
+  if(!state.welcomeDone){
+    document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+    if(onboarding)onboarding.classList.add('active');
+    if(nav)nav.style.display='none';
+    return;
+  }
+  if(onboarding)onboarding.classList.remove('active');
   if(account)account.classList.toggle('active',!isAuthenticated);
   if(nav)nav.style.display=isAuthenticated?'flex':'none';
   if(!isAuthenticated){
@@ -1068,6 +1091,7 @@ function save() {
   npStorage.setItem('np_glvls', JSON.stringify(state.gameLevels));
   npStorage.setItem('np_skills', JSON.stringify(state.skills));
   npStorage.setItem('np_onb', state.onboardingDone ? '1' : '0');
+  npStorage.setItem('np_welcome_v2', state.welcomeDone ? '1' : '0');
   npStorage.setItem('np_history', JSON.stringify(state.history || []));
   npStorage.setItem('np_last_active', state.lastActiveDate || '');
   npStorage.setItem('np_preferences', JSON.stringify(state.preferences || {}));
@@ -1312,26 +1336,39 @@ function goTo(screen) {
 // ===================== ONBOARDING =====================
 let onbStep = 1;
 function nextOnb() {
-  if (onbStep < 3) {
+  if (onbStep < 4) {
     goOnb(onbStep + 1);
   } else {
     finishOnb();
   }
 }
+function previousOnb() { if (onbStep > 1) goOnb(onbStep - 1); }
 function goOnb(n) {
+  if (!Number.isInteger(n) || n < 1 || n > 4) return;
   document.getElementById('onb-' + onbStep).classList.remove('active');
+  document.getElementById('onb-' + onbStep).setAttribute('aria-hidden','true');
   onbStep = n;
   document.getElementById('onb-' + onbStep).classList.add('active');
+  document.getElementById('onb-' + onbStep).setAttribute('aria-hidden','false');
   document.querySelectorAll('.onb-dot').forEach((d, i) => d.classList.toggle('active', i === onbStep - 1));
-  document.getElementById('onb-btn').textContent = onbStep === 3 ? '¡Empezar!' : 'Siguiente';
+  document.getElementById('onb-step-count').textContent = onbStep + ' DE 4';
+  document.getElementById('onb-back').hidden = onbStep === 1;
+  document.getElementById('onb-btn').textContent = onbStep === 4 ? (window.npAccountIsAuthenticated ? 'Ir a mi inicio' : 'Crear mi espacio') : 'Continuar';
+  document.getElementById('onb-skip').hidden = onbStep === 4;
 }
 function finishOnb() {
+  state.welcomeDone = true;
   state.onboardingDone = true;
   if(typeof window.npTrackEvent==='function')window.npTrackEvent('onboarding_complete');
   save();
   document.getElementById('onboarding').classList.remove('active');
-  const home=document.getElementById('scr-home');
-  if(home)home.classList.add('active');
+  window.npSetAccountGate(!!window.npAccountIsAuthenticated);
+}
+function replayWelcome() {
+  goOnb(1);
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.querySelector('.bottom-nav').style.display='none';
+  document.getElementById('onboarding').classList.add('active');
 }
 
 // ===================== TOAST =====================
